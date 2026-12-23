@@ -23,14 +23,14 @@
 <a class="skip" href="#main">Skip to main content</a>
 <div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
 <header class="topbar"><div class="inner">
-<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰<span class="menu-label"> Menu</span></button>
 <a class="brand" href="/" aria-label="ExportDoc Copilot home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><span class="wordmark">ExportDoc <em>Copilot</em></span><span class="tagline">Check export documents before customs does</span></span></a></div>
 <div class="head-actions">
 <button class="alt small installBtn head-install" type="button" hidden>⬇ Install app</button>
 <button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span class="badge-dot" id="bellBadge" hidden></span></button>
-<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span aria-hidden="true">▾</span></button>
-<div class="menu-panel" id="bellPanel" role="menu" aria-label="Notifications" hidden></div>
-<div class="menu-panel" id="profilePanel" role="menu" aria-label="Profile menu" hidden></div>
+<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span class="chev" aria-hidden="true">▾</span></button>
+<div class="menu-panel" id="bellPanel" role="group" aria-label="Notifications" hidden></div>
+<div class="menu-panel" id="profilePanel" role="group" aria-label="Profile menu" hidden></div>
 </div>
 </div></header>
 <div class="layout">
@@ -109,7 +109,7 @@
 <li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
 </div>
 <div class="foot-legal"><span>© 2026 ExportDoc Copilot · Built by Mohammed Saque N</span>
-<span id="ver">v1.0.0 · shadow-only · installable PWA</span>
+<span id="ver">v1.1.0 · shadow-only · installable PWA</span>
 <span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
 </footer>
 <nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>

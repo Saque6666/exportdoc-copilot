@@ -13,7 +13,7 @@ function render() {
       <td>${missing.length ? `<span class="fail">Missing: ${esc(missing.join(", "))}</span>` : '<span class="pass">All key fields present ✓</span>'}</td>
       <td><a class="btn alt small" href="${DOCS[doc].route}">Edit</a></td></tr>`;
   }).join("");
-  $("#reviewTable").innerHTML = `<table><tr><th>Document</th><th>Filled in</th><th>Key fields</th><th></th></tr>${rows}</table>`;
+  $("#reviewTable").innerHTML = `<div class="table-wrap"><table><tr><th>Document</th><th>Filled in</th><th>Key fields</th><th></th></tr>${rows}</table></div>`;
   $("#runBtn").textContent = state.result ? "Check again ✓" : "Run the check ✓";
   $("#result").innerHTML = state.result ? resultHtml(state.result)
     : hasDraft(state.data)

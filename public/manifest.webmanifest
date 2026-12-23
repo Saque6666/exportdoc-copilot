@@ -8,6 +8,10 @@
   "description": "Plain-English mismatch checker for commercial invoice, packing list and bill of lading, for exporters, importers and brokers worldwide. Shadow-only: checks only, files nothing, not a customs authority.",
   "dir": "ltr",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "icons": [
     {
       "purpose": "any",
@@ -36,9 +40,26 @@
   ],
   "id": "/",
   "lang": "en",
-  "name": "ExportDoc Copilot \u2014 Export Document Checker",
+  "name": "ExportDoc Copilot — Export Document Checker",
   "orientation": "portrait-primary",
+  "prefer_related_applications": false,
   "scope": "/",
+  "screenshots": [
+    {
+      "src": "/screenshots/phone-home.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ExportDoc Copilot home on a phone — start a check or try a sample"
+    },
+    {
+      "src": "/screenshots/desktop-dashboard.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ExportDoc Copilot dashboard on desktop"
+    }
+  ],
   "short_name": "ExportDoc",
   "shortcuts": [
     {

@@ -65,7 +65,7 @@ test("onboarding, toasts, confirms, notifications + theme live in shared app cod
     assert.ok(app.includes(m), "app.js missing " + m);
   assert.ok(!/(?<![\w.])(confirm|prompt)\(/.test(app),
     "no raw browser confirm/prompt in shared app code");
-  assert.equal(VERSION, "1.0.0");
+  assert.equal(VERSION, "1.1.0");
 });
 
 test("live check scoring: matching sample = 100, mismatch sample fails with fixes", async () => {
@@ -79,7 +79,7 @@ test("live check scoring: matching sample = 100, mismatch sample fails with fixe
     assert.equal(bad.ok, false); assert.ok(bad.score < 100);
     assert.ok(bad.issues.every((i) => i.suggestion), "every issue carries a how-to-fix");
     const health = await (await fetch(base + "/api/health")).json();
-    assert.equal(health.version, "1.0.0"); assert.equal(health.mode, "shadow-only");
+    assert.equal(health.version, "1.1.0"); assert.equal(health.mode, "shadow-only");
     for (const r of ["/privacy", "/terms", "/contact", "/profile", "/notifications", "/about"])
       assert.ok(health.routes.includes(r), "health routes missing " + r);
   });

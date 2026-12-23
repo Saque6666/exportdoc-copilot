@@ -1,8 +1,8 @@
-/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.0.0).
+/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.1.0).
    Wizard state lives in sessionStorage (survives page-to-page navigation in the
    same tab); history, templates, settings and profile live in localStorage.
    Shadow prototype: checks only, files nothing, not a customs authority. */
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -127,6 +127,7 @@ export async function loadSample(kind, nextUrl) {
   try {
     const r = await fetch("/api/samples"); if (!r.ok) throw new Error("server returned " + r.status);
     const state = loadState(); loadSet(state, (await r.json())[kind], kind === "mismatch" ? "Sample with mistakes" : "Clean sample");
+    markEngaged("sample");
     location.href = nextUrl || ROUTES.invoice;
   } catch (e) {
     alertBox(`<b>Could not load the sample.</b> ${esc(e.message)}. If you are offline and have opened the app before, the sample is cached — reconnect once and try again, or <a href="${ROUTES.check}">start blank</a> and type the details.`, "err");
@@ -173,7 +174,7 @@ export const STEPS = [["Start", ROUTES.check, "Pick a starting point"], ["Invoic
   ["Review & result", ROUTES.result, "Check & fix"]];
 export function progressHtml(current) { // current: 1..5
   return `<nav class="steps" aria-label="Check progress">${STEPS.map(([label, url, sub], i) =>
-    `<a class="step ${i + 1 < current ? "done" : ""}" href="${url}" ${i + 1 === current ? 'aria-current="step"' : ""}><b>${i + 1}. ${label}</b>${sub}</a>`).join("")}</nav>`;
+    `<a class="step ${i + 1 < current ? "done" : ""}" href="${url}" ${i + 1 === current ? 'aria-current="step"' : ""}><b>${i + 1}. ${label}</b><span class="step-sub">${sub}</span></a>`).join("")}</nav>`;
 }
 
 /* ---------- dashboard / history helpers ---------- */
@@ -233,7 +234,7 @@ export function resultHtml(r) {
   const issues = r.issues.length ? r.issues.map((i) => `<article class="issue ${esc(i.severity)}">
     <span class="tag">${i.severity === "error" ? "🔴 Must fix" : i.severity === "warning" ? "🟠 Please check" : "ℹ️ Note"}</span>
     <b> ${esc(FIELD_LABEL[i.field] || i.field)}</b><p style="margin:6px 0">${esc(plainMsg(i.message))}</p>
-    ${i.values && Object.keys(i.values).length ? `<table>${Object.entries(i.values).map(([k, v]) => `<tr><td style="width:180px"><b>${esc(docName(k))}</b></td><td>${esc(typeof v === "object" && v !== null ? Object.entries(v).map(([a, b]) => `${FIELD_LABEL[a] || a}: ${b}`).join(", ") : (v ?? "— missing —"))}</td></tr>`).join("")}</table>` : ""}
+    ${i.values && Object.keys(i.values).length ? `<div class="table-wrap"><table>${Object.entries(i.values).map(([k, v]) => `<tr><td class="val-doc"><b>${esc(docName(k))}</b></td><td>${esc(typeof v === "object" && v !== null ? Object.entries(v).map(([a, b]) => `${FIELD_LABEL[a] || a}: ${b}`).join(", ") : (v ?? "— missing —"))}</td></tr>`).join("")}</table></div>` : ""}
     <div class="fix"><b>How to fix:</b> ${esc(plainMsg(i.suggestion || ""))}</div></article>`).join("")
     : `<div class="empty"><b>🎉 Everything agrees.</b><br>Buyer, HS code, cartons, weights and value all match across the three documents.</div>`;
   return `${head}${issues}
@@ -284,6 +285,7 @@ export async function runCheck(state) {
     invoiceNumber: state.data.invoice.invoiceNumber || "", consignee: state.data.invoice.consigneeName || "",
     data: JSON.parse(JSON.stringify(state.data)), result: state.result });
   setHist(h.slice(0, 50));
+  markEngaged("check");
   if (settings().notifyChecks) notify(
     state.result.ok ? "✓ Check passed" : "🔴 Check needs fixes",
     `${state.data.invoice.invoiceNumber || "Document set"} scored ${state.result.score}/100 — ${state.result.summary.errors} must-fix, ${state.result.summary.warnings} to check.`,
@@ -291,10 +293,44 @@ export async function runCheck(state) {
   return usedOffline;
 }
 
-/* ---------- install (PWA) ---------- */
+/* ---------- install (PWA): custom popup + native prompt + iOS guide ----------
+   Flow: capture beforeinstallprompt (Chromium/Android/desktop), show our own
+   dismissible popup only after engagement (a check/sample) or ~30s on page,
+   never when standalone/installed, with a localStorage cooldown after a
+   dismissal. iOS Safari has no install prompt API, so the popup shows the
+   Share -> Add to Home Screen steps instead. Manual Install buttons (header,
+   home/dashboard cards, Help) always remain available. */
 let deferredPrompt = null;
+export const INSTALL_COOLDOWN_DAYS = 14;
+export const INSTALL_DELAY_MS = 30000;
 export const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+/* Pure + exported for tests: iPhone/iPad/iPod, incl. iPadOS desktop UA. */
+export function isIOSDevice(ua, maxTouchPoints, platform) {
+  ua = String(ua || "");
+  if (/iphone|ipad|ipod/i.test(ua) && !/MSStream/i.test(ua)) return true;
+  return platform === "MacIntel" && (maxTouchPoints || 0) > 1; // iPadOS Safari
+}
+export const isIOS = () => isIOSDevice(navigator.userAgent, navigator.maxTouchPoints, navigator.platform);
+const isIOSSafari = () => isIOS() && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+/* Pure + exported for tests. Returns "native" | "ios" | "none". */
+export function installPopupDecision({ standalone, installed, dismissedAt, dismissCount, now, hasPrompt, ios, shownThisSession, engaged, delayElapsed }) {
+  if (standalone || installed || shownThisSession) return "none";
+  if (!hasPrompt && !ios) return "none"; // nothing we can offer on this browser
+  if (!engaged && !delayElapsed) return "none"; // wait for engagement or the delay
+  if (dismissedAt) {
+    const days = (dismissCount || 0) >= 3 ? INSTALL_COOLDOWN_DAYS * 4 : INSTALL_COOLDOWN_DAYS;
+    if (now - dismissedAt < days * 864e5) return "none";
+  }
+  return hasPrompt ? "native" : "ios";
+}
+const installState = () => ls("exportdoc.install", {});
+const setInstallState = (patch) => lsSet("exportdoc.install", { ...installState(), ...patch });
+export function markEngaged(reason) {
+  try { localStorage.setItem("exportdoc.engaged", reason || "1"); } catch { /* ignore */ }
+  scheduleInstallPopup(2500);
+}
+const hasEngaged = () => { try { return !!localStorage.getItem("exportdoc.engaged"); } catch { return false; } };
+
 export function installInstructions() {
   return isIOS()
     ? `<p><b>On iPhone / iPad (Safari):</b></p><ol><li>Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — ExportDoc appears like a normal app and works offline.</li></ol><p class="mut">Note: install works from Safari on iOS; other iOS browsers may not offer it.</p>`
@@ -303,22 +339,112 @@ export function installInstructions() {
      <p class="mut">No app store, no account, nothing to pay. The installed app opens full-screen and works offline.</p>`;
 }
 export function installCard() {
-  return isStandalone()
+  return isStandalone() || installState().installed
     ? `<div class="card"><h3 style="margin-top:0">✓ App installed</h3><p class="mut">You are using the installed app. It works offline — drafts, history, templates and checks stay on this device. Every page (Dashboard, Check, History, Templates, Guide, Settings, Help) is available offline once visited.</p></div>`
     : `<div class="card"><h3 style="margin-top:0">📱 Install this app — free, 10 seconds</h3>
      <p class="mut">Add ExportDoc Copilot to your home screen like a real app: full-screen, works offline (even checks run on-device), and your history is one tap away. No app store, no account.</p>
      <p class="row"><button class="installBtn" type="button">⬇ Install app</button><a class="btn ghost small" href="${ROUTES.help}#install">How to install on my phone/computer</a></p></div>`;
 }
+async function promptInstall() {
+  if (!deferredPrompt) return null;
+  const p = deferredPrompt; deferredPrompt = null; // a prompt event is single-use
+  p.prompt();
+  const choice = await p.userChoice.catch(() => null);
+  if (choice?.outcome === "accepted") {
+    toast("✓ Installing… ExportDoc Copilot will appear on your home screen / desktop.");
+  } else {
+    setInstallState({ dismissedAt: Date.now(), dismissCount: (installState().dismissCount || 0) + 1 });
+  }
+  bindInstall();
+  return choice;
+}
 export function bindInstall() {
+  const hide = isStandalone() || !!installState().installed;
   $$(".installBtn").forEach((b) => {
-    b.hidden = isStandalone();
+    b.hidden = hide;
     b.onclick = async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt(); const c = await deferredPrompt.userChoice.catch(() => null); deferredPrompt = null;
-        if (c && c.outcome === "accepted") alertBox("✓ Installing… ExportDoc Copilot will appear on your home screen / desktop.", "ok");
-      } else { const d = $("#installDlg"); if (d) { $("#installBody").innerHTML = installInstructions(); d.showModal(); } }
+      if (deferredPrompt) await promptInstall();
+      else if (isIOS()) showInstallPopup(true);
+      else { const d = $("#installDlg"); if (d) { $("#installBody").innerHTML = installInstructions(); d.showModal(); } }
     };
   });
+}
+let installTimer = null;
+function scheduleInstallPopup(ms) {
+  if (isStandalone() || installState().installed) return;
+  clearTimeout(installTimer);
+  installTimer = setTimeout(() => maybeShowInstallPopup(ms >= INSTALL_DELAY_MS), ms);
+}
+function maybeShowInstallPopup(delayElapsed) {
+  let shown = false;
+  try { shown = !!sessionStorage.getItem("exportdoc.installShown"); } catch { /* ignore */ }
+  const st = installState();
+  const decision = installPopupDecision({
+    standalone: isStandalone(), installed: !!st.installed,
+    dismissedAt: st.dismissedAt || 0, dismissCount: st.dismissCount || 0,
+    now: Date.now(), hasPrompt: !!deferredPrompt, ios: isIOS(),
+    shownThisSession: shown, engaged: hasEngaged(), delayElapsed: !!delayElapsed,
+  });
+  if (decision !== "none") showInstallPopup(false, decision);
+}
+export function showInstallPopup(force, decision) {
+  if (isStandalone()) return;
+  if (document.querySelector("dialog[open]")) return; // never stack over onboarding/dialogs
+  const kind = decision || (deferredPrompt ? "native" : "ios");
+  try { sessionStorage.setItem("exportdoc.installShown", "1"); } catch { /* ignore */ }
+  const iosSteps = isIOSSafari() || !isIOS()
+    ? `<ol><li>Tap the <b>Share</b> button <span aria-hidden="true">(square with an arrow ↑)</span> in Safari.</li>
+       <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+       <li>Tap <b>Add</b> — done, ExportDoc is on your home screen.</li></ol>`
+    : `<p>On iPhone/iPad, installing works from <b>Safari</b>: open this page in Safari, tap <b>Share ↑</b>, then <b>Add to Home Screen</b> → <b>Add</b>.</p>`;
+  const d = dialogShell(`<button class="ghost ip-close" data-ip="later" type="button" aria-label="Close install popup">✕</button>
+    <div class="ip-head"><img src="/icons/icon-192.png" alt="" width="56" height="56">
+    <div><h2 id="ipTitle">Install ExportDoc Copilot</h2>
+    <p class="mut" style="margin:2px 0 0">Free · no app store · no account</p></div></div>
+    ${kind === "ios" ? `<p style="margin:14px 0 4px"><b>Add it to your home screen in 3 taps:</b></p>${iosSteps}`
+      : `<ul><li><b>Works offline</b> — even document checks run on this device.</li>
+         <li><b>One tap away</b> — full-screen, like a normal app.</li>
+         <li><b>Private</b> — drafts &amp; history stay on this device.</li></ul>`}
+    <p class="mut" style="margin:6px 0 0">Shadow-only checker: files nothing, not a customs authority.</p>
+    <div class="ip-actions">
+      ${kind === "native" ? `<button class="grow" data-ip="install" type="button">⬇ Install app</button>` : ""}
+      <button class="${kind === "native" ? "ghost" : "grow"}" data-ip="later" type="button">${kind === "native" ? "Not now" : "Got it"}</button>
+    </div>`);
+  d.classList.add("install-pop");
+  d.setAttribute("aria-labelledby", "ipTitle");
+  let settled = false;
+  const dismiss = (cooldown) => {
+    if (settled) return; settled = true;
+    if (cooldown) setInstallState({ dismissedAt: Date.now(), dismissCount: (installState().dismissCount || 0) + 1 });
+    d.close(); d.remove();
+  };
+  d.querySelectorAll("[data-ip]").forEach((b) => b.onclick = async () => {
+    if (b.dataset.ip === "install") { dismiss(false); await promptInstall(); }
+    else dismiss(true);
+  });
+  d.addEventListener("cancel", () => { // Esc
+    if (!settled) { settled = true; setInstallState({ dismissedAt: Date.now(), dismissCount: (installState().dismissCount || 0) + 1 }); }
+    d.remove();
+  });
+  d.addEventListener("click", (e) => { if (e.target === d) dismiss(true); }); // backdrop
+  const first = d.querySelector("[data-ip='install']") || d.querySelector("[data-ip='later']");
+  if (first) first.focus();
+}
+function initInstall() {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); deferredPrompt = e; bindInstall();
+    if (hasEngaged()) scheduleInstallPopup(1200);
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    setInstallState({ installed: true });
+    document.querySelectorAll("dialog.install-pop").forEach((d) => { d.close(); d.remove(); });
+    bindInstall();
+    toast("✓ Installed! Open ExportDoc Copilot from your home screen — it works offline too.");
+  });
+  bindInstall();
+  if (!isStandalone() && !installState().installed)
+    scheduleInstallPopup(hasEngaged() ? 2500 : INSTALL_DELAY_MS);
 }
 
 
@@ -475,7 +601,13 @@ function initMenus() {
     closeMenus(); if (open) { renderProfilePanel(); panel.hidden = false; auth.setAttribute("aria-expanded", "true"); }
   };
   document.addEventListener("click", (e) => { if (!e.target.closest(".menu-panel")) closeMenus(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const openBtn = $("#bellPanel") && !$("#bellPanel").hidden ? bell
+      : $("#profilePanel") && !$("#profilePanel").hidden ? auth : null;
+    closeMenus();
+    if (openBtn && document.activeElement?.closest?.(".menu-panel")) openBtn.focus();
+  });
   renderBellBadge(); renderAuthChip();
 }
 
@@ -485,7 +617,29 @@ export function initShell() {
   const legacy = { "#/home": "/", "#/new": ROUTES.check, "#/history": ROUTES.history, "#/templates": ROUTES.templates, "#/help": ROUTES.help };
   if (legacy[location.hash]) { location.replace(legacy[location.hash]); return; }
   const menuBtn = $("#menuBtn"), sidebar = $("#sidebar");
-  if (menuBtn && sidebar) menuBtn.onclick = () => { sidebar.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", sidebar.classList.contains("open")); };
+  if (menuBtn && sidebar) {
+    let scrim = $("#scrim");
+    if (!scrim) {
+      scrim = document.createElement("button");
+      scrim.id = "scrim"; scrim.type = "button"; scrim.hidden = true;
+      scrim.setAttribute("aria-label", "Close menu");
+      document.body.appendChild(scrim);
+    }
+    const setDrawer = (open, focusBack) => {
+      sidebar.classList.toggle("open", open);
+      scrim.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      if (open) sidebar.querySelector("a")?.focus();
+      else if (focusBack) menuBtn.focus();
+    };
+    menuBtn.onclick = () => setDrawer(!sidebar.classList.contains("open"), false);
+    scrim.onclick = () => setDrawer(false, true);
+    sidebar.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false, false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sidebar.classList.contains("open")) setDrawer(false, true);
+    });
+  }
   // Auth stub: local profile only, no password, nothing sent anywhere.
   // Header avatar opens the profile menu (initMenus); the dialog edits the profile.
   applyTheme(); initMenus(); maybeOnboard();
@@ -509,9 +663,7 @@ export function initShell() {
     renderAuthChip();
   }
   const ic = $("#installClose"); if (ic) ic.onclick = () => $("#installDlg").close();
-  bindInstall();
-  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; bindInstall(); });
-  window.addEventListener("appinstalled", () => { deferredPrompt = null; alertBox("✓ Installed! Open ExportDoc Copilot from your home screen — it works offline too.", "ok"); });
+  initInstall();
   const netState = () => { const bar = $("#netbar"); if (bar) bar.classList.toggle("show", !navigator.onLine); };
   window.addEventListener("online", () => { netState(); toast("✓ Back online."); });
   window.addEventListener("offline", netState); netState();

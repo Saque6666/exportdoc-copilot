@@ -1,4 +1,4 @@
-# ExportDoc Copilot — multi-page installable PWA (shadow prototype) · v1.0.0
+# ExportDoc Copilot — multi-page installable PWA (shadow prototype) · v1.1.0
 
 ![ExportDoc Copilot logo](public/icons/logo.svg)
 
@@ -45,7 +45,7 @@ Output: `ok` (no errors), a 0–100 score (−15/error, −5/warning), and an
 ```bash
 cd ~/workspace/empire/logistics/exportdoc
 
-npm test            # node --test — 23 tests
+npm test            # node --test — 29 tests
 npm run demo        # matching synthetic set  -> PASS, exit 0
 npm run demo:mismatch   # deliberately broken set -> FAIL, exit 1
 
@@ -97,7 +97,7 @@ exportdoc/
 ├── public/index.html     # home page; public/views/*.html = one view per module
 ├── public/assets/        # app.css + app.js (shared), pages/*.js (per-page)
 ├── vercel.json           # clean-URL rewrites mirroring src/server.js PAGES
-└── test/                 # checker + server/route + PWA + product tests (23 total)
+└── test/                 # checker + server/route + PWA + product + install/responsive tests (29 total)
 ```
 
 ## Known limits (by design, shadow scope)
@@ -109,7 +109,7 @@ exportdoc/
   certificate-of-origin / LC clause checking.
 - Tolerances are demo defaults, not regulatory thresholds.
 
-## Web app (multi-page PWA) / Vercel — v1.0.0
+## Web app (multi-page PWA) / Vercel — v1.1.0
 Live: https://exportdoc-copilot.vercel.app · `npm start` → http://127.0.0.1:8788.
 Deploy: push to GitHub `master`; Vercel auto-deploys (static `public/` + `vercel.json`
 rewrites mirroring `src/server.js` `PAGES`; `src/server.js` default-exports the server
@@ -155,17 +155,23 @@ every page. No fake users/stats; auth is an honestly-labelled local-profile stub
 | `/offline` | Offline — what works without internet |
 
 Installable PWA (no app store, no account): `public/manifest.webmanifest`
-(standalone, SVG + 192/512/maskable icons, `start_url` `/dashboard`, shortcuts to
-New check / Dashboard / History / Notifications), `public/sw.js` service worker
-(versioned precache of **every page route** + shared/per-page assets + logo,
-stale-while-revalidate, network-first `/api/*` GETs with cache fallback, POST
-checks never cached, old caches purged, `/offline` navigation fallback),
-install prompt (`beforeinstallprompt`) plus iOS Safari "Share → Add to Home
-Screen" instructions, standalone detection, online/offline banner. Offline,
+(standalone + `display_override`, SVG + 192/512/maskable icons, narrow/wide
+screenshots, `start_url` `/dashboard`, shortcuts to New check / Dashboard /
+History / Notifications), `public/sw.js` service worker (versioned precache of
+**every page route** + shared/per-page assets + logo, stale-while-revalidate,
+network-first API GETs with only successful `/api/samples` cached —
+`/api/health`/errors never cached — POST checks never intercepted, old caches
+purged, `/offline` navigation fallback). **Custom install popup**: captures
+`beforeinstallprompt`, appears only after engagement (a check/sample) or ~30s,
+Install triggers the native prompt (`userChoice`/`appinstalled` handled),
+dismissal sets a 14-day localStorage cooldown, iOS Safari gets Share → Add to
+Home Screen steps, and nothing shows when already installed/standalone.
+Cross-device verification (360/390/768/820/1280/1440px, headless Chromium +
+interactive flows) is documented in `docs/DEVICE-VERIFICATION.md`. Offline,
 checks run on-device via the same pure checker served at `/checker.js`
 (byte-identical copy of `src/checker.js`, test-enforced).
 
-API: `/api/health` (`{name:"ExportDoc Copilot", version:"1.0.0", pwa:true,
+API: `/api/health` (`{name:"ExportDoc Copilot", version:"1.1.0", pwa:true,
 multipage:true, routes:[…19 routes], mode:"shadow-only"}`), `/api/samples`,
 `POST /api/check`, `/api/auth/me` (stub: `{authenticated:false, mode:"stub"}`;
 sign-in saves a local profile only, no password), plus static

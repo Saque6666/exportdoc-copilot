@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { checkDocuments } from "./checker.js";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, "..", "public");
 
@@ -51,6 +51,8 @@ const STATIC = {
   "/icons/favicon-32.png": ["icons/favicon-32.png", "image/png", "public, max-age=604800"],
   "/icons/favicon-16.png": ["icons/favicon-16.png", "image/png", "public, max-age=604800"],
   "/icons/logo.svg": ["icons/logo.svg", "image/svg+xml; charset=utf-8", "public, max-age=604800"],
+  "/screenshots/phone-home.png": ["screenshots/phone-home.png", "image/png", "public, max-age=604800"],
+  "/screenshots/desktop-dashboard.png": ["screenshots/desktop-dashboard.png", "image/png", "public, max-age=604800"],
 };
 const PAGE_MODULE = /^\/assets\/pages\/[a-z-]+\.js$/;
 

@@ -23,14 +23,14 @@
 <a class="skip" href="#main">Skip to main content</a>
 <div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
 <header class="topbar"><div class="inner">
-<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰<span class="menu-label"> Menu</span></button>
 <a class="brand" href="/" aria-label="ExportDoc Copilot home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><span class="wordmark">ExportDoc <em>Copilot</em></span><span class="tagline">Check export documents before customs does</span></span></a></div>
 <div class="head-actions">
 <button class="alt small installBtn head-install" type="button" hidden>⬇ Install app</button>
 <button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span class="badge-dot" id="bellBadge" hidden></span></button>
-<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span aria-hidden="true">▾</span></button>
-<div class="menu-panel" id="bellPanel" role="menu" aria-label="Notifications" hidden></div>
-<div class="menu-panel" id="profilePanel" role="menu" aria-label="Profile menu" hidden></div>
+<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span class="chev" aria-hidden="true">▾</span></button>
+<div class="menu-panel" id="bellPanel" role="group" aria-label="Notifications" hidden></div>
+<div class="menu-panel" id="profilePanel" role="group" aria-label="Profile menu" hidden></div>
 </div>
 </div></header>
 <div class="layout">
@@ -64,10 +64,10 @@
 <h1 class="page">📖 Guide &amp; glossary</h1>
 <p class="lede">How export documents work, in plain English — no trade degree required. ExportDoc Copilot works for shipments between any countries, in any currency.</p>
 <div class="card"><h3 style="margin-top:0">The 3 documents, in one line each</h3>
-<table><tr><th>Document</th><th>What it says</th><th>Who issues it</th></tr>
+<div class="table-wrap"><table><tr><th>Document</th><th>What it says</th><th>Who issues it</th></tr>
 <tr><td><b>Commercial invoice</b></td><td>What you sold, to whom, quantity, price and total value.</td><td>You (the exporter/seller)</td></tr>
 <tr><td><b>Packing list</b></td><td>What is physically in each carton, carton count, net &amp; gross weights.</td><td>You (the exporter/seller)</td></tr>
-<tr><td><b>Bill of lading (BL)</b></td><td>What the carrier received and will transport, route and ports. (Air freight: air waybill, AWB.)</td><td>The shipping line / airline / forwarder</td></tr></table>
+<tr><td><b>Bill of lading (BL)</b></td><td>What the carrier received and will transport, route and ports. (Air freight: air waybill, AWB.)</td><td>The shipping line / airline / forwarder</td></tr></table></div>
 <p class="mut">Customs, banks and carriers compare these three. If they disagree — even one letter in the buyer name — you can get queries, delays, extra charges, or payment problems under a letter of credit.</p></div>
 <div class="card"><h3 style="margin-top:0">How a check flows, page by page</h3><ol>
 <li><a href="/check"><b>New check</b></a> — pick a sample, a template, or start blank. First time? Try the sample with mistakes.</li>
@@ -80,14 +80,14 @@
 <div><b>Quantity &amp; weight</b><p class="mut">Cartons, total quantity + unit, packing-list line items adding up, net/gross kg within a small tolerance (adjustable in <a href="/settings">Settings</a>), gross ≥ net.</p></div>
 <div><b>Money &amp; route</b><p class="mut">Currency consistency, line arithmetic (qty × unit price), declared value vs invoice, country of origin, ports, Incoterm, BL date not before invoice date.</p></div></div>
 <p class="mut"><b>Score:</b> 100 minus 15 per must-fix and 5 per please-check item. It is a helper for prioritising fixes, not an official grade.</p></div>
-<div class="card"><h3 style="margin-top:0">Glossary</h3><table>
+<div class="card"><h3 style="margin-top:0">Glossary</h3><div class="table-wrap"><table>
 <tr><td><b>HS code</b></td><td>Harmonized System code classifying your goods worldwide. Duty and restrictions depend on it — classify carefully.</td></tr>
 <tr><td><b>Consignee</b></td><td>The buyer/receiver named to take delivery.</td></tr>
 <tr><td><b>Notify party</b></td><td>Who the carrier informs when goods arrive (often the buyer or their agent).</td></tr>
 <tr><td><b>Incoterm</b></td><td>Trade term (FOB, CIF, DDP…) saying who pays for transport/insurance and where risk passes. Always with a place, e.g. “FOB Singapore”.</td></tr>
 <tr><td><b>Net / gross weight</b></td><td>Net = goods only. Gross = goods + packaging. Gross is always ≥ net.</td></tr>
 <tr><td><b>Marks &amp; numbers</b></td><td>Identifying marks printed on cartons, quoted on packing list and BL.</td></tr>
-<tr><td><b>Customs broker</b></td><td>Licensed professional who files customs entries for you. This app helps you hand them cleaner documents.</td></tr></table></div>
+<tr><td><b>Customs broker</b></td><td>Licensed professional who files customs entries for you. This app helps you hand them cleaner documents.</td></tr></table></div></div>
 <div class="card"><h3 style="margin-top:0">Questions</h3>
 <details><summary>Does this file anything with customs?</summary><p class="mut">No — never. It is a shadow prototype / pre-check helper, not a customs authority, and it is not connected to any customs, carrier or bank system. It submits nothing anywhere.</p></details>
 <details><summary>Where does my data go?</summary><p class="mut">Entries, history, templates and settings are stored only in this browser/device. When online, the check itself is computed by the server and returned; nothing is saved server-side. Offline, the same checker runs on your device. Manage or delete everything on the <a href="/settings">Settings page</a>.</p></details>
@@ -117,7 +117,7 @@
 <li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
 </div>
 <div class="foot-legal"><span>© 2026 ExportDoc Copilot · Built by Mohammed Saque N</span>
-<span id="ver">v1.0.0 · shadow-only · installable PWA</span>
+<span id="ver">v1.1.0 · shadow-only · installable PWA</span>
 <span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
 </footer>
 <nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide" aria-current="page"><span>📖</span>Guide</a></nav>

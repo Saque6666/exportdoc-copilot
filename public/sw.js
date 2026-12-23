@@ -1,10 +1,13 @@
 /* ExportDoc Copilot service worker — offline multi-page app shell.
    Every page route + shared/per-page assets are precached (versioned,
-   stale-while-revalidate). API GET: network-first, cache fallback.
-   API POST /api/check is never cached; the result page falls back to the
+   stale-while-revalidate). API GET: network-first; only successful
+   /api/samples is cached (offline samples), /api/health is never cached
+   (footer must show the real version / offline state), errors never cached.
+   API POST /api/check is never intercepted or cached; the result page
+   falls back to the
    on-device checker (/checker.js, cached) when offline.
    Shadow prototype: checks only, files nothing. */
-const VERSION = "exportdoc-v1.0.0";
+const VERSION = "exportdoc-v1.1.0";
 const SHELL = [
   "/", "/dashboard", "/check", "/check/invoice",
   "/check/packing-list", "/check/bill-of-lading", "/check/result", "/history",
@@ -35,16 +38,19 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;
   if (e.request.method !== "GET") return; // never intercept/cache POST checks
   if (url.pathname.startsWith("/api/")) {
+    const cacheable = url.pathname === "/api/samples";
     e.respondWith(
       fetch(e.request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copy));
+          if (cacheable && res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put(e.request, copy));
+          }
           return res;
         })
-        .catch(() => caches.match(e.request).then((r) => r || new Response(
+        .catch(async () => (cacheable ? await caches.match(e.request) : null) || new Response(
           JSON.stringify({ ok: false, error: "offline" }),
-          { status: 503, headers: { "content-type": "application/json" } })))
+          { status: 503, headers: { "content-type": "application/json" } }))
     );
     return;
   }

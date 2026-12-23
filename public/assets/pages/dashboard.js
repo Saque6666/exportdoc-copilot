@@ -12,7 +12,7 @@ function render() {
   $("#draftCard").innerHTML = hasDraft(state.data)
     ? `<h3 style="margin-top:0">📝 Draft in progress${state.source ? ` <span class="mut">(${esc(state.source)})</span>` : ""}</h3>
        <p class="mut">Invoice <b>${esc(state.data.invoice.invoiceNumber || "(no number yet)")}</b> · Buyer <b>${esc(state.data.invoice.consigneeName || "—")}</b></p>
-       <table>${filled}</table>
+       <div class="table-wrap"><table>${filled}</table></div>
        <p class="row" style="margin-top:12px"><a class="btn" href="${ROUTES.invoice}">Continue the check →</a>
        <a class="btn alt" href="${ROUTES.result}">Go to review &amp; result</a></p>`
     : `<h3 style="margin-top:0">📝 No draft in progress</h3>
