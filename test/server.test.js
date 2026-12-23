@@ -3,7 +3,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { createApp, PAGES, VERSION } from "../src/server.js";
 
 const EXPECTED_ROUTES = ["/", "/dashboard", "/check", "/check/invoice", "/check/packing-list",
-  "/check/bill-of-lading", "/check/result", "/history", "/templates", "/guide", "/settings", "/help", "/offline"];
+  "/check/bill-of-lading", "/check/result", "/history", "/templates", "/guide", "/help",
+  "/about", "/contact", "/profile", "/notifications", "/settings", "/privacy", "/terms", "/offline"];
 async function withServer(fn) {
   const srv = createApp(); await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   try { await fn(`http://127.0.0.1:${srv.address().port}`); } finally { srv.close(); }
@@ -55,7 +56,8 @@ test("multi-page: view files, shared assets and vercel rewrites line up", () => 
   const app = read("public/assets/app.js");
   assert.match(app, /sessionStorage/); assert.match(app, /exportdoc\.wizard/);
   for (const m of ["home", "dashboard", "check", "invoice", "packing-list", "bill-of-lading",
-    "result", "history", "templates", "guide", "settings", "help", "offline"])
+    "result", "history", "templates", "guide", "settings", "help", "offline",
+    "privacy", "terms", "about", "contact", "profile", "notifications"])
     assert.ok(existsSync(new URL(`../public/assets/pages/${m}.js`, import.meta.url)), "page module " + m);
 });
 

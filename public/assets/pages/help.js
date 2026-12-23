@@ -1,4 +1,4 @@
-import { initShell } from "../app.js";
+import { $, installInstructions, showOnboarding, initShell } from "../app.js";
 initShell();
-import { $, installInstructions } from "../app.js";
 const el = $("#installInstructions"); if (el) el.innerHTML = installInstructions();
+const t = $("#helpTour"); if (t) t.onclick = () => showOnboarding();

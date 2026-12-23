@@ -17,14 +17,14 @@ function render() {
   $("#runBtn").textContent = state.result ? "Check again ✓" : "Run the check ✓";
   $("#result").innerHTML = state.result ? resultHtml(state.result)
     : hasDraft(state.data)
-      ? `<div class="empty"><b>Not checked yet.</b><br>Press <b>Run the check</b> above. Your result will appear here in plain English: what matches, what must be fixed, and how to fix each item.</div>`
-      : `<div class="empty"><b>Nothing to check yet.</b><br>Enter your three documents first — or load a sample to see a result in 10 seconds.<br><br>
+      ? `<div class="empty"><span class="empty-ico">🏁</span><b>Not checked yet.</b><br>Press <b>Run the check</b> above. Your result will appear here in plain English: what matches, what must be fixed, and how to fix each item.</div>`
+      : `<div class="empty"><span class="empty-ico">🧾</span><b>Nothing to check yet.</b><br>Enter your three documents first — or load a sample to see a result in 10 seconds.<br><br>
          <a class="btn" href="${ROUTES.check}">Start a check</a> <a class="btn alt" href="${ROUTES.templates}">Try a sample</a></div>`;
   if (state.result) bindResultActions(state);
 }
 async function doRun() {
   const btn = $("#runBtn"); btn.disabled = true;
-  alertBox("Checking all three documents against each other…");
+  btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking…'; alertBox("Checking all three documents against each other…"); $("#result").innerHTML = '<div class="skeleton" aria-label="Checking your documents"></div>';
   try {
     const offline = await runCheck(state);
     alertBox(offline ? "✓ Checked on this device (offline mode) — same rules as the server." : "", offline ? "ok" : undefined);

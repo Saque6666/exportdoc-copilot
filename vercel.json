@@ -37,12 +37,36 @@
       "destination": "/views/guide.html"
     },
     {
+      "source": "/help",
+      "destination": "/views/help.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/views/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/views/contact.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/views/profile.html"
+    },
+    {
+      "source": "/notifications",
+      "destination": "/views/notifications.html"
+    },
+    {
       "source": "/settings",
       "destination": "/views/settings.html"
     },
     {
-      "source": "/help",
-      "destination": "/views/help.html"
+      "source": "/privacy",
+      "destination": "/views/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/views/terms.html"
     },
     {
       "source": "/offline",

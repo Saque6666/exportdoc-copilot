@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { checkDocuments } from "./checker.js";
 
-export const VERSION = "0.4.0";
+export const VERSION = "1.0.0";
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, "..", "public");
 
@@ -23,8 +23,14 @@ export const PAGES = {
   "/history": "views/history.html",
   "/templates": "views/templates.html",
   "/guide": "views/guide.html",
-  "/settings": "views/settings.html",
   "/help": "views/help.html",
+  "/about": "views/about.html",
+  "/contact": "views/contact.html",
+  "/profile": "views/profile.html",
+  "/notifications": "views/notifications.html",
+  "/settings": "views/settings.html",
+  "/privacy": "views/privacy.html",
+  "/terms": "views/terms.html",
   "/offline": "views/offline.html",
 };
 const REDIRECTS = { "/index.html": "/", "/home": "/", "/new": "/check", "/new-check": "/check" };
@@ -43,6 +49,8 @@ const STATIC = {
   "/icons/icon-maskable-512.png": ["icons/icon-maskable-512.png", "image/png", "public, max-age=604800"],
   "/icons/apple-touch-icon.png": ["icons/apple-touch-icon.png", "image/png", "public, max-age=604800"],
   "/icons/favicon-32.png": ["icons/favicon-32.png", "image/png", "public, max-age=604800"],
+  "/icons/favicon-16.png": ["icons/favicon-16.png", "image/png", "public, max-age=604800"],
+  "/icons/logo.svg": ["icons/logo.svg", "image/svg+xml; charset=utf-8", "public, max-age=604800"],
 };
 const PAGE_MODULE = /^\/assets\/pages\/[a-z-]+\.js$/;
 
@@ -78,7 +86,7 @@ export function createApp() {
         if (PAGE_MODULE.test(p) && existsSync(join(pub, p.slice(1))))
           return serveFile(req, res, p.slice(1), "text/javascript; charset=utf-8", "no-cache");
       }
-      if (p === "/api/health") return json(res, 200, { ok: true, service: "exportdoc-copilot", version: VERSION, mode: "shadow-only", pwa: true, multipage: true, routes: Object.keys(PAGES) });
+      if (p === "/api/health") return json(res, 200, { ok: true, service: "exportdoc-copilot", name: "ExportDoc Copilot", version: VERSION, mode: "shadow-only", pwa: true, multipage: true, routes: Object.keys(PAGES) });
       if (p === "/api/auth/me") return json(res, 200, { authenticated: false, mode: "stub", message: "Accounts coming soon. Checks work without sign-in; history is local to your browser." });
       if (p === "/api/check" && req.method === "POST") {
         const b = await body(req);

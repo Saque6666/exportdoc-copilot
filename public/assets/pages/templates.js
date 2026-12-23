@@ -1,4 +1,4 @@
-import { $, $$, esc, ROUTES, loadState, saveState, loadSample, STARTERS, applyStarter, templates, setTemplates, saveAsTemplate, initShell } from "../app.js";
+import { $, $$, esc, ROUTES, loadState, saveState, loadSample, STARTERS, applyStarter, templates, setTemplates, saveAsTemplate, confirmDialog, toast, initShell } from "../app.js";
 initShell();
 $("#tplSampleOk").onclick = () => loadSample("matching", ROUTES.invoice);
 $("#tplSampleBad").onclick = () => loadSample("mismatch", ROUTES.invoice);
@@ -11,14 +11,14 @@ function renderMine() {
     <span class="mut">Saved ${new Date(x.at).toLocaleString()} · Invoice ${esc(x.data?.invoice?.invoiceNumber || "—")} · ${esc(x.data?.invoice?.consigneeName || "")}</span></div>
     <div class="row"><button class="alt small" data-tpluse="${i}" type="button">Use template</button>
     <button class="ghost small" data-tpldel="${i}" type="button">Delete</button></div></div>`).join("")
-    : `<div class="empty"><b>No templates yet.</b><br>Fill in a check once, then “Save as template” on the result page — perfect for repeat buyers and weekly shipments.</div>`;
+    : `<div class="empty"><span class="empty-ico">▦</span><b>No templates yet.</b><br>Fill in a check once, then “Save as template” on the result page — perfect for repeat buyers and weekly shipments.</div>`;
   $$("[data-tpluse]").forEach((b) => b.onclick = () => {
     const x = templates()[+b.dataset.tpluse]; if (!x) return;
     saveState({ data: JSON.parse(JSON.stringify(x.data)), result: null, source: "Template: " + x.name });
     sessionStorage.setItem("exportdoc.flash", `✓ Template “${esc(x.name)}” loaded — update the invoice number, dates and numbers for this shipment.`);
     location.href = ROUTES.invoice;
   });
-  $$("[data-tpldel]").forEach((b) => b.onclick = () => { const t2 = templates(); t2.splice(+b.dataset.tpldel, 1); setTemplates(t2); renderMine(); });
+  $$("[data-tpldel]").forEach((b) => b.onclick = async () => { if (!await confirmDialog({ title: "Delete this template?", body: "It will be removed from this device. Saved checks are kept.", confirmLabel: "Delete template", danger: true })) return; const t2 = templates(); t2.splice(+b.dataset.tpldel, 1); setTemplates(t2); toast("✓ Template deleted."); renderMine(); });
 }
-$("#tplSaveCurrent").onclick = () => { if (saveAsTemplate(loadState())) renderMine(); };
+$("#tplSaveCurrent").onclick = async () => { if (await saveAsTemplate(loadState())) renderMine(); };
 renderMine();

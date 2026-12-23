@@ -3,43 +3,59 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check export documents before customs does — ExportDoc Copilot</title>
 <meta name="description" content="Free plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers worldwide. Installable app, works offline. Shadow prototype: checks only, files nothing.">
-<meta name="theme-color" content="#0b6e4f">
+<meta name="theme-color" content="#075e63">
+<meta property="og:site_name" content="ExportDoc Copilot">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://exportdoc-copilot.vercel.app/">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ExportDoc">
+<script>try{var s=JSON.parse(localStorage.getItem("exportdoc.settings")||"{}");var t=s.appearance||"system";if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}</script>
 <link rel="stylesheet" href="/assets/app.css">
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
 <header class="topbar"><div class="inner">
-<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
-<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
-<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/" aria-label="ExportDoc Copilot home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><span class="wordmark">ExportDoc <em>Copilot</em></span><span class="tagline">Check export documents before customs does</span></span></a></div>
+<div class="head-actions">
+<button class="alt small installBtn head-install" type="button" hidden>⬇ Install app</button>
+<button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span class="badge-dot" id="bellBadge" hidden></span></button>
+<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span aria-hidden="true">▾</span></button>
+<div class="menu-panel" id="bellPanel" role="menu" aria-label="Notifications" hidden></div>
+<div class="menu-panel" id="profilePanel" role="menu" aria-label="Profile menu" hidden></div>
+</div>
 </div></header>
 <div class="layout">
 <aside class="sidebar" id="sidebar" aria-label="App modules">
 <h2>Overview</h2>
-<a href="/" aria-current="page">🏠 Home</a>
-<a href="/dashboard">📊 Dashboard</a>
+<a href="/" data-nav="/" aria-current="page">🏠 Home</a>
+<a href="/dashboard" data-nav="/dashboard">📊 Dashboard</a>
+<a href="/notifications" data-nav="/notifications">🔔 Notifications <span class="tag bad" id="navNotifBadge" hidden></span></a>
 <h2>Document check</h2>
-<a href="/check">✓ New check</a>
-<a class="sub" href="/check/invoice">🧾 Invoice</a>
-<a class="sub" href="/check/packing-list">📦 Packing list</a>
-<a class="sub" href="/check/bill-of-lading">🚢 Bill of lading</a>
-<a class="sub" href="/check/result">🏁 Review & result</a>
+<a href="/check" data-nav="/check">✓ New check</a>
+<a class="sub" href="/check/invoice" data-nav="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list" data-nav="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading" data-nav="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result" data-nav="/check/result">🏁 Review &amp; result</a>
 <h2>Records</h2>
-<a href="/history">🕘 History</a>
-<a href="/templates">▦ Templates & samples</a>
+<a href="/history" data-nav="/history">🕘 History</a>
+<a href="/templates" data-nav="/templates">▦ Templates &amp; samples</a>
 <h2>Learn</h2>
-<a href="/guide">📖 Guide & glossary</a>
-<a href="/help">? Help</a>
+<a href="/guide" data-nav="/guide">📖 Guide &amp; glossary</a>
+<a href="/help" data-nav="/help">? Help &amp; FAQ</a>
+<a href="/about" data-nav="/about">ℹ️ About</a>
 <h2>App</h2>
-<a href="/settings">⚙️ Settings</a>
-<a href="/offline">📴 Offline</a>
+<a href="/profile" data-nav="/profile">👤 Profile</a>
+<a href="/settings" data-nav="/settings">⚙️ Settings</a>
+<a href="/offline" data-nav="/offline">📴 Offline</a>
 </aside>
 <main id="main" tabindex="-1">
 <div id="alert" aria-live="polite"></div>
@@ -71,6 +87,8 @@
 <a class="module" href="/guide"><span class="ico">📖</span><b>Guide &amp; glossary</b><p>What each document is, what we check, and trade words in plain English.</p></a>
 <a class="module" href="/settings"><span class="ico">⚙️</span><b>Settings</b><p>Your defaults (currency, Incoterm, unit), weight tolerance, profile and your data.</p></a>
 <a class="module" href="/help"><span class="ico">?</span><b>Help</b><p>Getting started, installing the app, and fixing common problems.</p></a>
+<a class="module" href="/notifications"><span class="ico">🔔</span><b>Notifications</b><p>Check results and reminders, generated on your device.</p></a>
+<a class="module" href="/profile"><span class="ico">👤</span><b>Profile</b><p>Your local profile and activity — no account or password.</p></a>
 <a class="module" href="/offline"><span class="ico">📴</span><b>Offline</b><p>What works without internet — short answer: almost everything.</p></a>
 </div>
 
@@ -79,12 +97,39 @@
 <div><b>2. We cross-check everything</b><p class="mut">Buyer/exporter names, HS code, description, cartons, quantity, weights, value &amp; currency, ports, Incoterm, dates, and whether line items add up.</p></div>
 <div><b>3. Fix, then hand to a human</b><p class="mut">You get a score out of 100, “must fix” vs “please check” items, the exact values on each document, and a how-to-fix for each. Download, copy, share or print the report for your broker.</p></div></div>
 <p class="mut">This is a pre-check helper, <b>not a customs authority</b>: it files nothing anywhere. Always have a qualified broker/human review real documents before submission.</p></div>
+<div class="card"><h3 style="margin-top:0">Built for exporters everywhere — honestly</h3>
+<div class="grid">
+<div><b>🌍 Any route, any currency</b><p class="mut">Singapore → Rotterdam, Dubai → Genoa, Santos → Shanghai: type your own countries, ports, currency and Incoterm. Samples are synthetic.</p></div>
+<div><b>🔒 Your data stays yours</b><p class="mut">No account, no tracking. Drafts, history and templates live on this device; offline checks never leave it. <a href="/privacy">Privacy</a></p></div>
+<div><b>⚠️ Shadow-only, by design</b><p class="mut">A pre-check helper, not a customs authority: it files nothing, reads no PDFs/photos, and a broker/human must review real documents. <a href="/terms">Terms</a></p></div>
+</div>
+<p class="row"><a class="btn alt" href="/about">ℹ️ About the product</a><a class="btn ghost" href="/help">? Help &amp; FAQ</a><a class="btn ghost" href="/contact">✉️ Contact</a></p></div>
 <div id="installSlot"></div>
 
 <p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
 </main>
 </div>
-<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<footer class="site"><div class="foot-inner">
+<div><div class="foot-brand"><img src="/icons/logo.svg" alt="" width="38" height="38"><b>ExportDoc <em>Copilot</em></b></div>
+<p class="mut">Plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers anywhere in the world. Free, no account needed, works offline.</p>
+<p class="mut"><span class="tag warn-tag">Shadow-only</span> Checks only — files nothing, not a customs authority.</p></div>
+<div><h3>Product</h3><ul>
+<li><a href="/check">New document check</a></li><li><a href="/dashboard">Dashboard</a></li>
+<li><a href="/history">History</a></li><li><a href="/templates">Templates &amp; samples</a></li>
+<li><a href="/guide">Guide &amp; glossary</a></li><li><a href="/offline">Offline app</a></li></ul></div>
+<div><h3>Company</h3><ul>
+<li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/help">Help &amp; FAQ</a></li><li><a href="/profile">Your profile</a></li>
+<li><a href="/notifications">Notifications</a></li><li><a href="/settings">Settings</a></li></ul></div>
+<div><h3>Legal</h3><ul>
+<li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li>
+<li><a href="/privacy#your-data">Your data on this device</a></li>
+<li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
+</div>
+<div class="foot-legal"><span>© 2026 ExportDoc Copilot · Built by Mohammed Saque N</span>
+<span id="ver">v1.0.0 · shadow-only · installable PWA</span>
+<span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
+</footer>
 <nav class="mobilenav" aria-label="App"><a href="/" aria-current="page"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
 <dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
 <p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>

@@ -1,8 +1,8 @@
-/* ExportDoc Copilot — shared app code for every page (multi-page app, v0.4.0).
+/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.0.0).
    Wizard state lives in sessionStorage (survives page-to-page navigation in the
    same tab); history, templates, settings and profile live in localStorage.
    Shadow prototype: checks only, files nothing, not a customs authority. */
-export const VERSION = "0.4.0";
+export const VERSION = "1.0.0";
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -12,6 +12,8 @@ export const ROUTES = {
   packingList: "/check/packing-list", billOfLading: "/check/bill-of-lading",
   result: "/check/result", history: "/history", templates: "/templates",
   guide: "/guide", settings: "/settings", help: "/help", offline: "/offline",
+  about: "/about", contact: "/contact", privacy: "/privacy", terms: "/terms",
+  profile: "/profile", notifications: "/notifications",
 };
 export const DOCS = {
   invoice: { title: "Commercial invoice", short: "Invoice", route: ROUTES.invoice, step: 2, blurb: "What you sold, to whom, and for how much." },
@@ -59,7 +61,7 @@ export const setHist = (h) => lsSet("exportdoc.history", h);
 export const templates = () => ls("exportdoc.templates", []);
 export const setTemplates = (t) => lsSet("exportdoc.templates", t);
 export const profile = () => ls("exportdoc.profile", null);
-export const DEFAULT_SETTINGS = { currency: "USD", incoterm: "FOB", quantityUnit: "pcs", weightToleranceKg: 0.5, weightTolerancePct: 1 };
+export const DEFAULT_SETTINGS = { currency: "USD", incoterm: "FOB", quantityUnit: "pcs", weightToleranceKg: 0.5, weightTolerancePct: 1, appearance: "system", notifyChecks: true, notifyTips: true };
 export const settings = () => ({ ...DEFAULT_SETTINGS, ...ls("exportdoc.settings", {}) });
 export const setSettings = (s) => lsSet("exportdoc.settings", s);
 
@@ -121,7 +123,7 @@ export function loadSet(state, set, source) {
   state.result = null; state.source = source || ""; saveState(state);
 }
 export async function loadSample(kind, nextUrl) {
-  alertBox("Loading sample…");
+  alertBox('<span class="spinner" aria-hidden="true"></span> Loading sample…');
   try {
     const r = await fetch("/api/samples"); if (!r.ok) throw new Error("server returned " + r.status);
     const state = loadState(); loadSet(state, (await r.json())[kind], kind === "mismatch" ? "Sample with mistakes" : "Clean sample");
@@ -186,15 +188,16 @@ export function statsHtml() {
 export function histRows(list) {
   return list.length ? list.map((x) => `<div class="hist"><div><b class="${x.ok ? "pass" : "fail"}">${x.ok ? "✓ Passed" : "✗ Must fix"}</b> · Score ${x.score}/100 · ${esc(x.invoiceNumber || "No invoice no.")}<br><span class="mut">${esc(x.consignee || "")} · ${new Date(x.at).toLocaleString()} · ${x.errors} must-fix, ${x.warnings} to check</span></div>
    <div class="row"><button class="alt small" data-restore="${x._i}" type="button">Open result</button><button class="ghost small" data-del="${x._i}" type="button">Delete</button></div></div>`).join("")
-    : `<div class="empty"><b>No checks yet.</b><br>Run your first check — try a sample to see how it works in 10 seconds.<br><br><a class="btn" href="${ROUTES.check}">✓ Start a new check</a></div>`;
+    : `<div class="empty"><span class="empty-ico">🕘</span><b>No checks yet.</b><br>Run your first check — try a sample to see how it works in 10 seconds.<br><br><a class="btn" href="${ROUTES.check}">✓ Start a new check</a></div>`;
 }
 export function bindHistRows(onChange) {
   $$("[data-restore]").forEach((b) => b.onclick = () => {
     const x = hist()[+b.dataset.restore]; if (!x) return;
     saveState({ data: x.data, result: x.result, source: "History" }); location.href = ROUTES.result;
   });
-  $$("[data-del]").forEach((b) => b.onclick = () => {
-    const a = hist(); a.splice(+b.dataset.del, 1); setHist(a); if (onChange) onChange();
+  $$("[data-del]").forEach((b) => b.onclick = async () => {
+    if (!await confirmDialog({ title: "Delete this check?", body: "This saved check will be removed from this device. This cannot be undone.", confirmLabel: "Delete check", danger: true })) return;
+    const a = hist(); a.splice(+b.dataset.del, 1); setHist(a); toast("✓ Check deleted."); if (onChange) onChange();
   });
 }
 
@@ -210,19 +213,23 @@ export function applyStarter(patch) {
   for (const d of Object.keys(DOCS)) for (const [k, v] of Object.entries(patch)) if (F[d].some((f) => f[0] === k)) data[d][k] = v;
   saveState({ data, result: null, source: "Starter" }); location.href = ROUTES.invoice;
 }
-export function saveAsTemplate(state) {
-  const name = prompt("Name this template (e.g. “Weekly Rotterdam buyer”):", state.data.invoice.consigneeName || "My template");
+export async function saveAsTemplate(state) {
+  const name = await promptDialog({ title: "Save as template", label: "Template name (e.g. “Weekly Rotterdam buyer”)", value: state.data.invoice.consigneeName || "My template", confirmLabel: "Save template" });
   if (!name) return false;
   const t = templates(); t.unshift({ name, at: Date.now(), data: JSON.parse(JSON.stringify(state.data)) });
-  if (setTemplates(t.slice(0, 20))) { alertBox(`✓ Template “${esc(name)}” saved on this device. Find it on the <a href="${ROUTES.templates}">Templates page</a>.`, "ok"); return true; }
+  if (setTemplates(t.slice(0, 20))) {
+    notify("▦ Template saved", `“${name}” is ready on the Templates page for repeat shipments.`, ROUTES.templates);
+    toast(`✓ Template “${esc(name)}” saved.`); return true;
+  }
   alertBox("Could not save the template — device storage may be full.", "err"); return false;
 }
 
 /* ---------- result rendering / report ---------- */
 export function resultHtml(r) {
+  const ring = `<div class="score-ring" style="--pct:${r.score};--ring:${r.ok ? "var(--brand-bright)" : "var(--accent)"}" role="img" aria-label="Score ${r.score} out of 100"><div class="inner"><b class="${r.ok ? "pass" : "fail"}">${r.score}</b><span>out of 100</span></div></div>`;
   const head = r.ok
-    ? `<div class="row"><div class="score pass">${r.score}/100</div><div><b class="pass" style="font-size:20px">✓ Ready for human review</b><br><span class="mut">No must-fix mismatches found${r.summary.warnings ? `, but ${r.summary.warnings} item(s) below are worth a look` : ""}. This is not a filing — a broker/human must still review before any real submission.</span></div></div>`
-    : `<div class="row"><div class="score fail">${r.score}/100</div><div><b class="fail" style="font-size:20px">✗ Fix ${r.summary.errors} item${r.summary.errors === 1 ? "" : "s"} before submitting</b><br><span class="mut">${r.summary.warnings} further item(s) to double-check. Each item below says what differs and exactly how to fix it.</span></div></div>`;
+    ? `<div class="row">${ring}<div><b class="pass" style="font-size:20px">✓ Ready for human review</b><br><span class="mut">No must-fix mismatches found${r.summary.warnings ? `, but ${r.summary.warnings} item(s) below are worth a look` : ""}. This is not a filing — a broker/human must still review before any real submission.</span></div></div>`
+    : `<div class="row">${ring}<div><b class="fail" style="font-size:20px">✗ Fix ${r.summary.errors} item${r.summary.errors === 1 ? "" : "s"} before submitting</b><br><span class="mut">${r.summary.warnings} further item(s) to double-check. Each item below says what differs and exactly how to fix it.</span></div></div>`;
   const issues = r.issues.length ? r.issues.map((i) => `<article class="issue ${esc(i.severity)}">
     <span class="tag">${i.severity === "error" ? "🔴 Must fix" : i.severity === "warning" ? "🟠 Please check" : "ℹ️ Note"}</span>
     <b> ${esc(FIELD_LABEL[i.field] || i.field)}</b><p style="margin:6px 0">${esc(plainMsg(i.message))}</p>
@@ -249,7 +256,7 @@ export function bindResultActions(state) {
   const inv = state.data.invoice.invoiceNumber || "check";
   $("#dlReport").onclick = () => download("exportdoc-report-" + inv + ".txt", reportText(state, r));
   $("#dlJson").onclick = () => download("exportdoc-check-" + inv + ".json", JSON.stringify({ documents: payload(state.data), result: r }, null, 2), "application/json");
-  $("#copyReport").onclick = async () => { try { await navigator.clipboard.writeText(reportText(state, r)); alertBox("✓ Report copied — paste it into a message or email for your broker.", "ok"); } catch { alertBox("Copy was blocked by the browser — use Download instead.", "err"); } };
+  $("#copyReport").onclick = async () => { try { await navigator.clipboard.writeText(reportText(state, r)); toast("✓ Report copied — paste it into a message or email for your broker."); alertBox("✓ Report copied — paste it into a message or email for your broker.", "ok"); } catch { alertBox("Copy was blocked by the browser — use Download instead.", "err"); } };
   $("#shareReport").onclick = async () => {
     const t = reportText(state, r);
     if (navigator.share) { try { await navigator.share({ title: "ExportDoc Copilot report", text: t }); } catch { /* user cancelled */ } }
@@ -277,6 +284,10 @@ export async function runCheck(state) {
     invoiceNumber: state.data.invoice.invoiceNumber || "", consignee: state.data.invoice.consigneeName || "",
     data: JSON.parse(JSON.stringify(state.data)), result: state.result });
   setHist(h.slice(0, 50));
+  if (settings().notifyChecks) notify(
+    state.result.ok ? "✓ Check passed" : "🔴 Check needs fixes",
+    `${state.data.invoice.invoiceNumber || "Document set"} scored ${state.result.score}/100 — ${state.result.summary.errors} must-fix, ${state.result.summary.warnings} to check.`,
+    ROUTES.result);
   return usedOffline;
 }
 
@@ -310,6 +321,164 @@ export function bindInstall() {
   });
 }
 
+
+/* ---------- appearance (light / dark / system) ---------- */
+export function applyTheme() {
+  const t = settings().appearance || "system";
+  const dark = t === "dark" || (t === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+}
+
+/* ---------- notifications (on-device only, from your own activity) ---------- */
+export const notifs = () => ls("exportdoc.notifications", []);
+export const setNotifs = (n) => lsSet("exportdoc.notifications", n.slice(0, 50));
+export const unreadCount = () => notifs().filter((n) => !n.read).length;
+export function notify(title, body, href) {
+  const n = notifs();
+  n.unshift({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 7), title, body, href: href || ROUTES.notifications, at: Date.now(), read: false });
+  setNotifs(n); renderBellBadge();
+}
+export function markAllRead() { setNotifs(notifs().map((n) => ({ ...n, read: true }))); renderBellBadge(); }
+function renderBellBadge() {
+  const c = unreadCount();
+  for (const id of ["#bellBadge", "#navNotifBadge"]) {
+    const el = $(id); if (!el) continue;
+    el.hidden = !c; el.textContent = c > 9 ? "9+" : String(c);
+  }
+  const bell = $("#bellBtn");
+  if (bell) bell.setAttribute("aria-label", c ? `Notifications, ${c} unread` : "Notifications");
+}
+export const notifItemHtml = (n) => `<a class="notif-item ${n.read ? "" : "unread"}" href="${esc(n.href || ROUTES.notifications)}" data-notif="${esc(n.id)}">
+  <b>${esc(n.title)}</b>${n.read ? "" : ' <span class="tag bad">New</span>'}<p>${esc(n.body)}</p>
+  <time>${new Date(n.at).toLocaleString()}</time></a>`;
+export const notifEmptyHtml = `<div class="empty"><span class="empty-ico">🔔</span><b>You're all caught up.</b><br>
+  When you run a check or save a template, the result will appear here.<br><br>
+  <a class="btn small" href="${ROUTES.check}">✓ Run a check</a></div>`;
+
+/* ---------- toasts + confirm/prompt dialogs (no browser popups) ---------- */
+export function toast(msg) {
+  let box = $("#toasts");
+  if (!box) { box = document.createElement("div"); box.id = "toasts"; box.setAttribute("aria-live", "polite"); document.body.appendChild(box); }
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = msg;
+  box.appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+function dialogShell(html) {
+  const d = document.createElement("dialog"); d.innerHTML = html; document.body.appendChild(d); d.showModal(); return d;
+}
+export function confirmDialog({ title, body, confirmLabel = "Yes, continue", danger = false }) {
+  return new Promise((resolve) => {
+    const d = dialogShell(`<h2 style="margin-top:0">${esc(title)}</h2><p class="mut">${esc(body)}</p>
+      <p class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="ghost" data-x="0" type="button">Cancel</button>
+      <button class="${danger ? "danger" : ""}" data-x="1" type="button">${esc(confirmLabel)}</button></p>`);
+    d.querySelectorAll("[data-x]").forEach((b) => b.onclick = () => { d.close(); d.remove(); resolve(b.dataset.x === "1"); });
+    d.addEventListener("cancel", () => { d.remove(); resolve(false); });
+  });
+}
+export function promptDialog({ title, label, value = "", confirmLabel = "Save" }) {
+  return new Promise((resolve) => {
+    const d = dialogShell(`<h2 style="margin-top:0">${esc(title)}</h2>
+      <div class="field"><label for="promptInput">${esc(label)}</label>
+      <input id="promptInput" value="${esc(value)}"></div>
+      <p class="row" style="margin-top:18px;justify-content:flex-end">
+      <button class="ghost" data-x="0" type="button">Cancel</button>
+      <button data-x="1" type="button">${esc(confirmLabel)}</button></p>`);
+    const input = d.querySelector("#promptInput"); input.focus(); input.select();
+    const done = (v) => { d.close(); d.remove(); resolve(v); };
+    d.querySelectorAll("[data-x]").forEach((b) => b.onclick = () => done(b.dataset.x === "1" ? input.value.trim() : null));
+    input.onkeydown = (e) => { if (e.key === "Enter") done(input.value.trim()); };
+    d.addEventListener("cancel", () => { d.remove(); resolve(null); });
+  });
+}
+
+/* ---------- onboarding tour (first visit; dismissible, stored locally) ---------- */
+export function showOnboarding() {
+  const done = () => { try { localStorage.setItem("exportdoc.onboarded", "1"); } catch { /* ignore */ } };
+  const d = dialogShell(`<p style="margin:0"><span class="pill light">Welcome 👋</span></p>
+    <h2 style="margin:8px 0 4px">Check export documents before customs does</h2>
+    <p class="mut" style="margin:0">ExportDoc Copilot compares your invoice, packing list and bill of lading, and tells you in plain English what to fix. Free, no account, works offline. <b>Shadow-only:</b> it files nothing and is not a customs authority.</p>
+    <div class="onboard-steps">
+      <div class="onboard-step"><span class="n">1</span><b>Enter 3 documents</b><p>Simple labelled forms — type, paste, or upload text. No JSON needed.</p></div>
+      <div class="onboard-step"><span class="n">2</span><b>We cross-check</b><p>Names, HS code, cartons, weights, value, ports, dates — field by field.</p></div>
+      <div class="onboard-step"><span class="n">3</span><b>Fix &amp; hand to a human</b><p>Score /100, must-fix list, how-to-fix for each. Share the report with your broker.</p></div>
+    </div>
+    <p class="row"><button id="obSample" type="button">▶ Try the sample with mistakes</button>
+    <button class="alt" id="obStart" type="button">Start my own check</button>
+    <button class="ghost" id="obSkip" type="button">Skip for now</button></p>
+    <p class="mut" style="margin-bottom:0">Your data stays on this device. You can replay this tour any time from <a href="${ROUTES.help}">Help</a> or your <a href="${ROUTES.profile}">Profile</a>.</p>`);
+  d.style.maxWidth = "640px";
+  const close = () => { done(); d.close(); d.remove(); };
+  d.querySelector("#obSkip").onclick = close;
+  d.querySelector("#obStart").onclick = () => { close(); location.href = ROUTES.check; };
+  d.querySelector("#obSample").onclick = () => { close(); loadSample("mismatch", ROUTES.invoice); };
+  d.addEventListener("cancel", () => { done(); d.remove(); });
+}
+function maybeOnboard() {
+  let seen = false; try { seen = !!localStorage.getItem("exportdoc.onboarded"); } catch { seen = true; }
+  if (!seen && (location.pathname === "/" || location.pathname === "/dashboard"))
+    setTimeout(showOnboarding, 450);
+}
+
+/* ---------- header menus: notifications bell + profile/avatar ---------- */
+export const initials = (name) => (name || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+function closeMenus() {
+  for (const id of ["#bellPanel", "#profilePanel"]) { const p = $(id); if (p) p.hidden = true; }
+  for (const id of ["#bellBtn", "#authBtn"]) { const b = $(id); if (b) b.setAttribute("aria-expanded", "false"); }
+}
+function renderBellPanel() {
+  const panel = $("#bellPanel"); if (!panel) return;
+  const list = notifs().slice(0, 6);
+  panel.innerHTML = `<div class="row spread" style="padding:4px 6px 0"><h3 style="margin:0">🔔 Notifications</h3>
+    ${list.length ? '<button class="ghost small" id="bellReadAll" type="button">Mark all read</button>' : ""}</div>
+    ${list.length ? list.map(notifItemHtml).join("") : notifEmptyHtml}
+    <a href="${ROUTES.notifications}" style="justify-content:center;font-weight:700">See all notifications →</a>`;
+  const ra = $("#bellReadAll"); if (ra) ra.onclick = () => { markAllRead(); renderBellPanel(); toast("✓ All notifications marked read."); };
+}
+function renderProfilePanel() {
+  const panel = $("#profilePanel"); if (!panel) return;
+  const p = profile();
+  panel.innerHTML = `<div class="menu-head"><div class="row" style="gap:12px"><span class="avatar" style="width:44px;height:44px;font-size:17px">${esc(initials(p?.name))}</span>
+    <div><b>${esc(p?.name || "Guest")}</b><br><span class="mut">${esc(p?.email || "No account — everything works without one")}</span><br>
+    <span class="tag warn-tag">Local profile only</span></div></div></div>
+    <a href="${ROUTES.profile}">👤 Your profile</a>
+    <a href="${ROUTES.notifications}">🔔 Notifications${unreadCount() ? ` (${unreadCount()} unread)` : ""}</a>
+    <a href="${ROUTES.history}">🕘 History</a>
+    <a href="${ROUTES.settings}">⚙️ Settings</a>
+    <a href="${ROUTES.help}">? Help &amp; FAQ</a>
+    <button class="menu-item" id="menuAuth" type="button">${p ? "✏️ Edit local profile" : "Sign in (local profile)"}</button>
+    ${p ? '<button class="menu-item" id="menuAuthOut" type="button">Remove local profile</button>' : ""}`;
+  const ma = $("#menuAuth"); if (ma) ma.onclick = () => { closeMenus(); const dlg = $("#authDlg"); if (dlg) dlg.showModal(); };
+  const mo = $("#menuAuthOut"); if (mo) mo.onclick = async () => {
+    closeMenus();
+    if (await confirmDialog({ title: "Remove local profile?", body: "Your name/email will be removed from this device. History, templates and settings are kept.", confirmLabel: "Remove profile", danger: true })) {
+      localStorage.removeItem("exportdoc.profile"); renderAuthChip(); toast("✓ Local profile removed.");
+    }
+  };
+}
+export function renderAuthChip() {
+  const p = profile();
+  const name = $("#avatarName"), ini = $("#avatarInitials");
+  if (name) name.textContent = p?.name || "Sign in";
+  if (ini) ini.textContent = p?.name ? initials(p.name) : "?";
+  const out = $("#authOut"); if (out) out.hidden = !p;
+  if (p && $("#authName")) { $("#authName").value = p.name || ""; $("#authEmail").value = p.email || ""; }
+}
+function initMenus() {
+  const bell = $("#bellBtn"), auth = $("#authBtn");
+  if (bell) bell.onclick = (e) => {
+    e.stopPropagation(); const panel = $("#bellPanel"); const open = panel.hidden;
+    closeMenus(); if (open) { renderBellPanel(); panel.hidden = false; bell.setAttribute("aria-expanded", "true"); }
+  };
+  if (auth) auth.onclick = (e) => {
+    e.stopPropagation(); const panel = $("#profilePanel"); const open = panel.hidden;
+    closeMenus(); if (open) { renderProfilePanel(); panel.hidden = false; auth.setAttribute("aria-expanded", "true"); }
+  };
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-panel")) closeMenus(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenus(); });
+  renderBellBadge(); renderAuthChip();
+}
+
 /* ---------- shared shell behaviour (every page) ---------- */
 export function initShell() {
   // Legacy single-page hash links (#/new, #/history…) -> real routes.
@@ -318,29 +487,33 @@ export function initShell() {
   const menuBtn = $("#menuBtn"), sidebar = $("#sidebar");
   if (menuBtn && sidebar) menuBtn.onclick = () => { sidebar.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", sidebar.classList.contains("open")); };
   // Auth stub: local profile only, no password, nothing sent anywhere.
-  const renderAuth = () => {
-    const p = profile(), btn = $("#authBtn"); if (!btn) return;
-    btn.textContent = p?.name ? ("👤 " + p.name) : "Sign in";
-    const out = $("#authOut"); if (out) out.hidden = !p;
-    if (p) { $("#authName").value = p.name || ""; $("#authEmail").value = p.email || ""; }
-  };
-  if ($("#authBtn")) {
-    $("#authBtn").onclick = () => { renderAuth(); $("#authDlg").showModal(); };
+  // Header avatar opens the profile menu (initMenus); the dialog edits the profile.
+  applyTheme(); initMenus(); maybeOnboard();
+  try {
+    if (!localStorage.getItem("exportdoc.welcomed")) {
+      localStorage.setItem("exportdoc.welcomed", "1");
+      if (settings().notifyTips) notify("👋 Welcome to ExportDoc Copilot",
+        "Try the sample with mistakes to see a result in 10 seconds — no account needed.", ROUTES.check);
+    }
+  } catch { /* storage blocked */ }
+  if ($("#authDlg")) {
     $("#authClose").onclick = () => $("#authDlg").close();
     $("#authSave").onclick = () => {
-      lsSet("exportdoc.profile", { name: $("#authName").value.trim(), email: $("#authEmail").value.trim(), stub: true });
-      renderAuth(); $("#authDlg").close();
-      alertBox("✓ Local profile saved on this device. Real accounts (with secure sign-in) come later — no password was asked for or stored. Manage it any time on the <a href=\"/settings\">Settings page</a>.", "ok");
+      const prev = profile() || {};
+      lsSet("exportdoc.profile", { ...prev, name: $("#authName").value.trim(), email: $("#authEmail").value.trim(), stub: true });
+      renderAuthChip(); $("#authDlg").close();
+      toast("✓ Local profile saved on this device.");
+      alertBox("✓ Local profile saved on this device. Real accounts (with secure sign-in) come later — no password was asked for or stored. Manage it any time on your <a href=\"/profile\">Profile page</a>.", "ok");
     };
-    $("#authOut").onclick = () => { localStorage.removeItem("exportdoc.profile"); renderAuth(); $("#authDlg").close(); };
-    renderAuth();
+    $("#authOut").onclick = () => { localStorage.removeItem("exportdoc.profile"); renderAuthChip(); $("#authDlg").close(); toast("✓ Local profile removed."); };
+    renderAuthChip();
   }
   const ic = $("#installClose"); if (ic) ic.onclick = () => $("#installDlg").close();
   bindInstall();
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; bindInstall(); });
   window.addEventListener("appinstalled", () => { deferredPrompt = null; alertBox("✓ Installed! Open ExportDoc Copilot from your home screen — it works offline too.", "ok"); });
   const netState = () => { const bar = $("#netbar"); if (bar) bar.classList.toggle("show", !navigator.onLine); };
-  window.addEventListener("online", () => { netState(); alertBox("✓ Back online.", "ok"); });
+  window.addEventListener("online", () => { netState(); toast("✓ Back online."); });
   window.addEventListener("offline", netState); netState();
   if ("serviceWorker" in navigator) window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").then((reg) => {

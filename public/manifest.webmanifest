@@ -1,14 +1,20 @@
 {
-  "background_color": "#f4f7f5",
+  "background_color": "#f3f6f5",
   "categories": [
     "business",
     "productivity",
     "utilities"
   ],
-  "description": "Plain-English mismatch checker for commercial invoice, packing list and bill of lading, for exporters, importers and brokers worldwide. Shadow prototype: checks only, files nothing.",
+  "description": "Plain-English mismatch checker for commercial invoice, packing list and bill of lading, for exporters, importers and brokers worldwide. Shadow-only: checks only, files nothing, not a customs authority.",
   "dir": "ltr",
   "display": "standalone",
   "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "/icons/logo.svg",
+      "type": "image/svg+xml"
+    },
     {
       "purpose": "any",
       "sizes": "192x192",
@@ -54,12 +60,12 @@
       "url": "/history"
     },
     {
-      "name": "Guide",
-      "short_name": "Guide",
-      "description": "Plain-English guide and glossary",
-      "url": "/guide"
+      "name": "Notifications",
+      "short_name": "Alerts",
+      "description": "Check results on this device",
+      "url": "/notifications"
     }
   ],
   "start_url": "/dashboard?source=pwa",
-  "theme_color": "#0b6e4f"
+  "theme_color": "#075e63"
 }

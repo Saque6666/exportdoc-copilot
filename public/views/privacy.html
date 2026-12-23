@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Privacy policy — ExportDoc Copilot</title>
+<meta name="description" content="ExportDoc Copilot privacy: no account, no tracking, your documents and history stay on your device. Shadow-only prototype.">
+<meta name="theme-color" content="#075e63">
+<meta property="og:site_name" content="ExportDoc Copilot">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://exportdoc-copilot.vercel.app/privacy">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<script>try{var s=JSON.parse(localStorage.getItem("exportdoc.settings")||"{}");var t=s.appearance||"system";if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/" aria-label="ExportDoc Copilot home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><span class="wordmark">ExportDoc <em>Copilot</em></span><span class="tagline">Check export documents before customs does</span></span></a></div>
+<div class="head-actions">
+<button class="alt small installBtn head-install" type="button" hidden>⬇ Install app</button>
+<button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span class="badge-dot" id="bellBadge" hidden></span></button>
+<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span aria-hidden="true">▾</span></button>
+<div class="menu-panel" id="bellPanel" role="menu" aria-label="Notifications" hidden></div>
+<div class="menu-panel" id="profilePanel" role="menu" aria-label="Profile menu" hidden></div>
+</div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/" data-nav="/">🏠 Home</a>
+<a href="/dashboard" data-nav="/dashboard">📊 Dashboard</a>
+<a href="/notifications" data-nav="/notifications">🔔 Notifications <span class="tag bad" id="navNotifBadge" hidden></span></a>
+<h2>Document check</h2>
+<a href="/check" data-nav="/check">✓ New check</a>
+<a class="sub" href="/check/invoice" data-nav="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list" data-nav="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading" data-nav="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result" data-nav="/check/result">🏁 Review &amp; result</a>
+<h2>Records</h2>
+<a href="/history" data-nav="/history">🕘 History</a>
+<a href="/templates" data-nav="/templates">▦ Templates &amp; samples</a>
+<h2>Learn</h2>
+<a href="/guide" data-nav="/guide">📖 Guide &amp; glossary</a>
+<a href="/help" data-nav="/help">? Help &amp; FAQ</a>
+<a href="/about" data-nav="/about">ℹ️ About</a>
+<h2>App</h2>
+<a href="/profile" data-nav="/profile">👤 Profile</a>
+<a href="/settings" data-nav="/settings">⚙️ Settings</a>
+<a href="/offline" data-nav="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+<p class="crumb"><a href="/">Home</a> › Privacy</p>
+<h1 class="page">🔒 Privacy policy</h1>
+<p class="lede">Your trade documents are yours. Here is exactly what stays on this device, what (briefly) leaves it, and how to delete everything.</p>
+
+<div class="card"><h3 style="margin-top:0">The short version</h3>
+<p>ExportDoc Copilot is built so your trade documents stay <b>on your device</b>. There is no account, no tracking, no advertising, and no server-side database of your documents. This page explains exactly what is stored, where, and how to delete it.</p>
+<p><span class="tag ok">No account</span> <span class="tag ok">No tracking cookies</span> <span class="tag ok">Data on-device</span> <span class="tag warn-tag">Shadow-only prototype</span></p></div>
+<div class="card" id="your-data"><h3 style="margin-top:0">What is stored on this device</h3>
+<table><tr><th>Data</th><th>Where</th><th>Why</th></tr>
+<tr><td>Draft check (the 3 documents you typed)</td><td>Browser local/session storage</td><td>So closing the tab loses nothing</td></tr>
+<tr><td>History of past checks &amp; scores</td><td>Browser local storage</td><td>Your <a href="/history">History</a> page</td></tr>
+<tr><td>Templates</td><td>Browser local storage</td><td>Repeat shipments, pre-filled</td></tr>
+<tr><td>Settings &amp; local profile (name/email you typed)</td><td>Browser local storage</td><td>Defaults and a friendly greeting — no password, ever</td></tr>
+<tr><td>Notifications</td><td>Browser local storage</td><td>Generated on-device from your own checks</td></tr></table>
+<p class="mut">None of this is synced anywhere. Clearing your browser's site data, or using “Delete all local data” in <a href="/settings">Settings</a>, removes it permanently. You can export everything as a file first from Settings.</p></div>
+<div class="card"><h3 style="margin-top:0">What leaves this device</h3>
+<ul>
+<li><b>When you run a check while online</b>, the three documents you entered are sent to the server only to compute the result, and are <b>not stored</b> there. When offline (or in the installed app without connection), the same check runs entirely on your device and nothing is sent.</li>
+<li><b>Sample documents</b> are downloaded from the server (they are synthetic/fictitious) and cached for offline use.</li>
+<li>The hosting platform may keep standard technical logs (e.g. IP address, page requested) as part of serving the site. We do not use them to profile you.</li>
+<li>We use <b>no analytics, no advertising trackers, and no third-party cookies</b>.</li></ul></div>
+<div class="card"><h3 style="margin-top:0">Your choices</h3>
+<ul><li><b>Export</b> all your on-device data any time from <a href="/settings">Settings → Your data</a>.</li>
+<li><b>Delete</b> history, templates, draft, settings, profile and notifications from Settings — it takes effect immediately on this device.</li>
+<li><b>Use it fully offline</b> after installing, so checks never leave the device.</li>
+<li>Questions about privacy: see <a href="/contact">Contact</a>.</li></ul>
+<p class="mut">Last updated: 2026. If this policy changes, the new version will be published on this page. ExportDoc Copilot is a shadow prototype built by Mohammed Saque N; it is not a customs authority and files nothing anywhere.</p></div>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site"><div class="foot-inner">
+<div><div class="foot-brand"><img src="/icons/logo.svg" alt="" width="38" height="38"><b>ExportDoc <em>Copilot</em></b></div>
+<p class="mut">Plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers anywhere in the world. Free, no account needed, works offline.</p>
+<p class="mut"><span class="tag warn-tag">Shadow-only</span> Checks only — files nothing, not a customs authority.</p></div>
+<div><h3>Product</h3><ul>
+<li><a href="/check">New document check</a></li><li><a href="/dashboard">Dashboard</a></li>
+<li><a href="/history">History</a></li><li><a href="/templates">Templates &amp; samples</a></li>
+<li><a href="/guide">Guide &amp; glossary</a></li><li><a href="/offline">Offline app</a></li></ul></div>
+<div><h3>Company</h3><ul>
+<li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/help">Help &amp; FAQ</a></li><li><a href="/profile">Your profile</a></li>
+<li><a href="/notifications">Notifications</a></li><li><a href="/settings">Settings</a></li></ul></div>
+<div><h3>Legal</h3><ul>
+<li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li>
+<li><a href="/privacy#your-data">Your data on this device</a></li>
+<li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
+</div>
+<div class="foot-legal"><span>© 2026 ExportDoc Copilot · Built by Mohammed Saque N</span>
+<span id="ver">v1.0.0 · shadow-only · installable PWA</span>
+<span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
+</footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/privacy.js"></script>
+</body></html>

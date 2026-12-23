@@ -1,4 +1,14 @@
-# ExportDoc Copilot — multi-page installable PWA (shadow prototype)
+# ExportDoc Copilot — multi-page installable PWA (shadow prototype) · v1.0.0
+
+![ExportDoc Copilot logo](public/icons/logo.svg)
+
+**Brand:** Harbour Teal (`#075E63` → `#0A8A7A`) + Signal Coral (`#FF6B4A`) on warm
+paper — distinct from LRLink (navy/amber) and RakshaVaani. Logo mark = three stacked
+documents (invoice / packing list / bill of lading) with a coral “checked” badge
+(`public/icons/logo.svg`, also the favicon; PNG PWA icons generated from the same
+geometry). Wordmark: **ExportDoc** *Copilot* (coral). Type: system humanist stack,
+tight display headings, 16px body. Design tokens + dark theme live at the top of
+`public/assets/app.css`; appearance (system/light/dark) is user-selectable in Settings.
 
 > **SHADOW ONLY — READ FIRST**
 > This is a **shadow prototype** for demonstration and design validation. It is
@@ -35,7 +45,7 @@ Output: `ok` (no errors), a 0–100 score (−15/error, −5/warning), and an
 ```bash
 cd ~/workspace/empire/logistics/exportdoc
 
-npm test            # node --test — 19 tests
+npm test            # node --test — 23 tests
 npm run demo        # matching synthetic set  -> PASS, exit 0
 npm run demo:mismatch   # deliberately broken set -> FAIL, exit 1
 
@@ -87,7 +97,7 @@ exportdoc/
 ├── public/index.html     # home page; public/views/*.html = one view per module
 ├── public/assets/        # app.css + app.js (shared), pages/*.js (per-page)
 ├── vercel.json           # clean-URL rewrites mirroring src/server.js PAGES
-└── test/                 # checker + server/route + PWA tests (19 total)
+└── test/                 # checker + server/route + PWA + product tests (23 total)
 ```
 
 ## Known limits (by design, shadow scope)
@@ -99,50 +109,55 @@ exportdoc/
   certificate-of-origin / LC clause checking.
 - Tolerances are demo defaults, not regulatory thresholds.
 
-## Web app (multi-page PWA) / Vercel — v0.4.0
+## Web app (multi-page PWA) / Vercel — v1.0.0
 Live: https://exportdoc-copilot.vercel.app · `npm start` → http://127.0.0.1:8788.
+Deploy: push to GitHub `master`; Vercel auto-deploys (static `public/` + `vercel.json`
+rewrites mirroring `src/server.js` `PAGES`; `src/server.js` default-exports the server
+for `/api/*`). No build command, zero dependencies.
 
-A complete **multi-page application** — every module is its own route and its own
-view file, with a shared header/sidebar (module nav grouped Overview / Document
-check / Records / Learn / App, like enterprise trade tools but in plain English
-for small exporters), mobile bottom nav + drawer menu, shared
-`public/assets/app.css` + `app.js`, and a per-page JS module in
-`public/assets/pages/`. Wizard state travels page-to-page in `sessionStorage`
-(plus a durable local draft); history/templates/settings/profile persist in
-browser local storage. International only: any country, currency, port and
-Incoterm; samples are synthetic. Shadow-only disclaimer ("not a customs
-authority") is on every page.
+A complete **multi-page product** — every module is its own route and view file, with a
+shared app header (logo/wordmark, install, 🔔 notifications bell with unread badge +
+panel, avatar/profile menu), grouped sidebar (Overview / Document check / Records /
+Learn / App), mobile bottom nav + drawer, and a full footer on every page (Product /
+Company / Legal columns, © 2026 ExportDoc Copilot · Built by Mohammed Saque N,
+shadow-only disclaimer). First-time visitors get a dismissible 3-step onboarding tour
+(try the sample / start a check / skip; stored locally, replayable from Help/Profile).
+Toasts, confirm/prompt dialogs (no browser popups), empty/loading/error states,
+score ring, badges and switches come from one design system (`public/assets/app.css`).
+Wizard state travels page-to-page in `sessionStorage` (plus a durable local draft);
+history/templates/settings/profile/notifications persist in browser local storage.
+Notifications are generated on-device from your own checks/templates — no server push.
+International only: any country, currency, port and Incoterm; samples are synthetic
+(Singapore → Rotterdam). Shadow-only disclaimer ("not a customs authority") is on
+every page. No fake users/stats; auth is an honestly-labelled local-profile stub
+(no password, nothing sent).
 
-### Route map
+### Route map (19 routes)
 
-| Route | Page | View file |
-|---|---|---|
-| `/` | Home / landing — plain-English explainer with a worked mismatch example, module directory | `public/index.html` |
-| `/dashboard` | Dashboard — stats, draft in progress, recent checks, quick actions | `public/views/dashboard.html` |
-| `/check` | New check, step 1 — sample / blank / draft / template / paste-upload set | `public/views/check.html` |
-| `/check/invoice` | Step 2 — commercial invoice form | `public/views/check-invoice.html` |
-| `/check/packing-list` | Step 3 — packing list form | `public/views/check-packing-list.html` |
-| `/check/bill-of-lading` | Step 4 — bill of lading / AWB form | `public/views/check-bill-of-lading.html` |
-| `/check/result` | Step 5 — review & result: score, must-fix/how-to-fix, download/copy/share/print | `public/views/check-result.html` |
-| `/history` | History — search, pass/must-fix filter, reopen/delete, export, clear | `public/views/history.html` |
-| `/templates` | Templates & samples — one-click samples, product starters, your templates | `public/views/templates.html` |
-| `/guide` | Guide & glossary — how the documents work, what we check, FAQ | `public/views/guide.html` |
-| `/settings` | Settings — default currency/Incoterm/unit, weight tolerance, profile, your data | `public/views/settings.html` |
-| `/help` | Help — getting started, install, troubleshooting, accessibility | `public/views/help.html` |
-| `/offline` | Offline — what works without internet | `public/views/offline.html` |
-
-Document pages: labelled forms (no JSON required), per-document paste of
-`Label: value` lines or JSON, .json/.txt upload, line items, copy-shared-details,
-currency/Incoterm/unit suggestions, progress bar + back/next across the step
-routes. Result page: plain-English must-fix/please-check items with per-document
-values and how-to-fix, score, download/copy/share/print report + JSON export,
-save-as-template. Legacy `#/new`-style hash links and `/new`, `/home` redirect to
-the clean routes; unknown pages get a friendly 404 page.
+| Route | Page |
+|---|---|
+| `/` | Home — plain-English explainer, worked mismatch example, module directory |
+| `/dashboard` | Dashboard — stats, draft in progress, recent checks, quick actions |
+| `/check` | New check, step 1 — sample / blank / draft / template / paste-upload set |
+| `/check/invoice` · `/check/packing-list` · `/check/bill-of-lading` | Steps 2–4 — labelled document forms (no JSON required), paste/upload, line items |
+| `/check/result` | Step 5 — score ring, must-fix/how-to-fix, download/copy/share/print, save-as-template |
+| `/history` | History — search, pass/must-fix filter, reopen/delete (confirm), export, clear |
+| `/templates` | Templates & samples — one-click samples, product starters, your templates |
+| `/guide` | Guide & glossary — how the documents work, what we check, FAQ |
+| `/help` | Help — getting started, FAQ, glossary, install, troubleshooting, tour replay |
+| `/about` | About — why it exists, who builds it, honest limits |
+| `/contact` | Contact — GitHub issues + copy-a-message composer (no form server) |
+| `/profile` | Profile — local profile (name/email/company/country), your stats, tour |
+| `/notifications` | Notifications — on-device results/reminders, mark-read/clear, empty state |
+| `/settings` | Settings — defaults, weight tolerance, appearance, notification preferences, profile, data export/delete |
+| `/privacy` | Privacy policy — on-device data, what leaves the device, export/delete |
+| `/terms` | Terms of use — shadow-only disclaimer, no OCR/filing/accounts, responsible use |
+| `/offline` | Offline — what works without internet |
 
 Installable PWA (no app store, no account): `public/manifest.webmanifest`
-(standalone, 192/512/maskable icons, `start_url` `/dashboard`, shortcuts to
-New check / Dashboard / History / Guide), `public/sw.js` service worker
-(versioned precache of **every page route** + shared/per-page assets,
+(standalone, SVG + 192/512/maskable icons, `start_url` `/dashboard`, shortcuts to
+New check / Dashboard / History / Notifications), `public/sw.js` service worker
+(versioned precache of **every page route** + shared/per-page assets + logo,
 stale-while-revalidate, network-first `/api/*` GETs with cache fallback, POST
 checks never cached, old caches purged, `/offline` navigation fallback),
 install prompt (`beforeinstallprompt`) plus iOS Safari "Share → Add to Home
@@ -150,11 +165,20 @@ Screen" instructions, standalone detection, online/offline banner. Offline,
 checks run on-device via the same pure checker served at `/checker.js`
 (byte-identical copy of `src/checker.js`, test-enforced).
 
-API: `/api/health` (`{version:"0.4.0", pwa:true, multipage:true, routes:[…],
-mode:"shadow-only"}`), `/api/samples`, `POST /api/check`, `/api/auth/me`
-(stub: `{authenticated:false, mode:"stub"}`; sign-in saves a local profile
-only, no password), plus static `/manifest.webmanifest`, `/sw.js`,
-`/checker.js`, `/assets/*`, `/icons/*`. Server clean-URL routing lives in
-`src/server.js` (`PAGES` map); `vercel.json` rewrites mirror it for Vercel
-static hosting (import repo, framework preset Other/Node, no build command;
-`src/server.js` default-exports the server).
+API: `/api/health` (`{name:"ExportDoc Copilot", version:"1.0.0", pwa:true,
+multipage:true, routes:[…19 routes], mode:"shadow-only"}`), `/api/samples`,
+`POST /api/check`, `/api/auth/me` (stub: `{authenticated:false, mode:"stub"}`;
+sign-in saves a local profile only, no password), plus static
+`/manifest.webmanifest`, `/sw.js`, `/checker.js`, `/assets/*`, `/icons/*`
+(incl. `/icons/logo.svg`).
+
+## Honest limitations / gaps
+
+- **Shadow-only prototype**: files nothing, not a customs authority, not
+  customs/legal/tax advice; human/broker review required for real shipments.
+- **No OCR/PDF/photo reading** — labelled forms, pasted text, or .json/.txt upload.
+- **No real auth/backend/accounts** — local profile stub only; data is on-device
+  only (no sync); notifications are on-device, not push.
+- **No contact-form server** — contact is GitHub issues / copy-a-message.
+- Single HS code/headline description per set; no duty/tax, sanctions screening,
+  certificate-of-origin or LC checking; tolerances are demo defaults.

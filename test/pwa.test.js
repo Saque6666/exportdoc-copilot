@@ -15,6 +15,7 @@ test("PWA manifest: installable shape, clean-route shortcuts, icons exist", () =
     const f = new URL("../public" + i.src, import.meta.url);
     assert.ok(existsSync(f), "icon missing: " + i.src);
     const buf = readFileSync(f);
+    if (i.type === "image/svg+xml") { assert.match(buf.toString(), /<svg/, i.src + " is not SVG"); continue; }
     assert.equal(buf.subarray(1, 4).toString(), "PNG", i.src + " is not a PNG");
     assert.equal(buf.readUInt32BE(16), Number(i.sizes.split("x")[0]), i.src + " dimensions");
   }

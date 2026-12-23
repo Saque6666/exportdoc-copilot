@@ -1,5 +1,5 @@
 {
-  "description": "ExportDoc Copilot: multi-page installable PWA (offline-capable) shadow-only customs document mismatch checker (invoice/packing list/BL) with dashboard, step-by-step check pages, history, templates, guide, settings and plain-English fixes. Zero dependencies.",
+  "description": "ExportDoc Copilot v1.0.0: complete multi-page installable PWA (offline-capable) shadow-only customs document mismatch checker (invoice/packing list/BL) with dashboard, wizard check pages, history, templates, guide, help/FAQ, about, contact, privacy, terms, profile, notifications and settings. Harbour Teal + Signal Coral brand. Zero dependencies.",
   "engines": {
     "node": ">=18"
   },
@@ -12,5 +12,5 @@
     "start": "node src/server.js"
   },
   "type": "module",
-  "version": "0.4.0"
+  "version": "1.0.0"
 }

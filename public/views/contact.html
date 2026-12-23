@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contact — ExportDoc Copilot</title>
+<meta name="description" content="Contact ExportDoc Copilot: GitHub issues, or compose a message to copy. Shadow-only prototype built by Mohammed Saque N.">
+<meta name="theme-color" content="#075e63">
+<meta property="og:site_name" content="ExportDoc Copilot">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://exportdoc-copilot.vercel.app/contact">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<script>try{var s=JSON.parse(localStorage.getItem("exportdoc.settings")||"{}");var t=s.appearance||"system";if(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark";}catch(e){}</script>
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="ghost small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/" aria-label="ExportDoc Copilot home"><img src="/icons/logo.svg" alt="" width="42" height="42"><span><span class="wordmark">ExportDoc <em>Copilot</em></span><span class="tagline">Check export documents before customs does</span></span></a></div>
+<div class="head-actions">
+<button class="alt small installBtn head-install" type="button" hidden>⬇ Install app</button>
+<button class="icon-btn" id="bellBtn" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">🔔<span class="badge-dot" id="bellBadge" hidden></span></button>
+<button class="avatar-btn" id="authBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Your profile menu"><span class="avatar" id="avatarInitials">?</span><span class="avatar-name" id="avatarName">Sign in</span><span aria-hidden="true">▾</span></button>
+<div class="menu-panel" id="bellPanel" role="menu" aria-label="Notifications" hidden></div>
+<div class="menu-panel" id="profilePanel" role="menu" aria-label="Profile menu" hidden></div>
+</div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/" data-nav="/">🏠 Home</a>
+<a href="/dashboard" data-nav="/dashboard">📊 Dashboard</a>
+<a href="/notifications" data-nav="/notifications">🔔 Notifications <span class="tag bad" id="navNotifBadge" hidden></span></a>
+<h2>Document check</h2>
+<a href="/check" data-nav="/check">✓ New check</a>
+<a class="sub" href="/check/invoice" data-nav="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list" data-nav="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading" data-nav="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result" data-nav="/check/result">🏁 Review &amp; result</a>
+<h2>Records</h2>
+<a href="/history" data-nav="/history">🕘 History</a>
+<a href="/templates" data-nav="/templates">▦ Templates &amp; samples</a>
+<h2>Learn</h2>
+<a href="/guide" data-nav="/guide">📖 Guide &amp; glossary</a>
+<a href="/help" data-nav="/help">? Help &amp; FAQ</a>
+<a href="/about" data-nav="/about">ℹ️ About</a>
+<h2>App</h2>
+<a href="/profile" data-nav="/profile">👤 Profile</a>
+<a href="/settings" data-nav="/settings">⚙️ Settings</a>
+<a href="/offline" data-nav="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+<p class="crumb"><a href="/">Home</a> › Contact</p>
+<h1 class="page">✉️ Contact</h1>
+<p class="lede">Questions, bugs and ideas welcome. Here is how to reach the builder.</p>
+
+<div class="card"><h3 style="margin-top:0">Fastest way: GitHub</h3>
+<p>ExportDoc Copilot is developed in the open. Bug reports, feature ideas and questions are tracked on GitHub, where you can also see what is being worked on:</p>
+<p class="row"><a class="btn" href="https://github.com/Saque6666/exportdoc-copilot/issues" target="_blank" rel="noopener">Open GitHub issues ↗</a>
+<a class="btn alt" href="https://github.com/Saque6666/exportdoc-copilot" target="_blank" rel="noopener">View the project ↗</a></p>
+<p class="mut">No GitHub account? Use the message composer below — it prepares a tidy message you can copy into any email or chat. Nothing is sent from this page (there is no contact-form server, by design).</p></div>
+<div class="card"><h3 style="margin-top:0">Write a message</h3>
+<div class="grid">
+<div class="field"><label for="ctName">Your name</label><input id="ctName" autocomplete="name" placeholder="e.g. Alex from Rotterdam"></div>
+<div class="field"><label for="ctTopic">What is it about?</label><select id="ctTopic">
+<option>Bug report</option><option>Feature idea</option><option>Question about a check result</option>
+<option>Privacy question</option><option>Something else</option></select></div>
+</div>
+<div class="field" style="margin-top:12px"><label for="ctMsg">Your message</label>
+<textarea id="ctMsg" placeholder="Tell us what happened. If a check looks wrong, include the invoice number and the values on each document (please do not paste real personal data)."></textarea>
+<p class="help">Tip: for a wrong result, the three values side by side help most — e.g. “Invoice cartons 100, packing list 98, BL 98, but it passed.”</p></div>
+<p class="row" style="margin-top:14px"><button id="ctCopy" type="button">📋 Copy message</button>
+<a class="btn alt" href="/help">? Check Help &amp; FAQ first</a></p>
+<div id="ctOut" aria-live="polite"></div></div>
+<div class="card"><h3 style="margin-top:0">Before you write</h3>
+<ul><li><b>“Can you file my shipment / clear customs?”</b> — No. This is a shadow-only pre-checker; it files nothing and is not a customs authority. Please use a licensed customs broker for real submissions.</li>
+<li><b>“Can it read my PDF/photo?”</b> — Not yet (no OCR). Type, paste labelled text, or upload .json/.txt.</li>
+<li><b>“Where is my data?”</b> — On your device. See <a href="/privacy">Privacy</a> and <a href="/settings">Settings</a> to export or delete it.</li></ul></div>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site"><div class="foot-inner">
+<div><div class="foot-brand"><img src="/icons/logo.svg" alt="" width="38" height="38"><b>ExportDoc <em>Copilot</em></b></div>
+<p class="mut">Plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers anywhere in the world. Free, no account needed, works offline.</p>
+<p class="mut"><span class="tag warn-tag">Shadow-only</span> Checks only — files nothing, not a customs authority.</p></div>
+<div><h3>Product</h3><ul>
+<li><a href="/check">New document check</a></li><li><a href="/dashboard">Dashboard</a></li>
+<li><a href="/history">History</a></li><li><a href="/templates">Templates &amp; samples</a></li>
+<li><a href="/guide">Guide &amp; glossary</a></li><li><a href="/offline">Offline app</a></li></ul></div>
+<div><h3>Company</h3><ul>
+<li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/help">Help &amp; FAQ</a></li><li><a href="/profile">Your profile</a></li>
+<li><a href="/notifications">Notifications</a></li><li><a href="/settings">Settings</a></li></ul></div>
+<div><h3>Legal</h3><ul>
+<li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li>
+<li><a href="/privacy#your-data">Your data on this device</a></li>
+<li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
+</div>
+<div class="foot-legal"><span>© 2026 ExportDoc Copilot · Built by Mohammed Saque N</span>
+<span id="ver">v1.0.0 · shadow-only · installable PWA</span>
+<span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
+</footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/contact.js"></script>
+</body></html>
