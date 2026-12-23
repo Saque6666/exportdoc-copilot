@@ -35,7 +35,7 @@ Output: `ok` (no errors), a 0–100 score (−15/error, −5/warning), and an
 ```bash
 cd ~/workspace/empire/logistics/exportdoc
 
-npm test            # node --test — 11 tests
+npm test            # node --test — 13 tests
 npm run demo        # matching synthetic set  -> PASS, exit 0
 npm run demo:mismatch   # deliberately broken set -> FAIL, exit 1
 
@@ -96,4 +96,4 @@ exportdoc/
 - Tolerances are demo defaults, not regulatory thresholds.
 
 ## Web UI / Vercel
-`npm start` → http://127.0.0.1:8788 (UI + `/api/health`, `/api/samples`, `POST /api/check`). Vercel: import this repo, framework preset Other/Node, no build command; `src/server.js` default-exports the server and `vercel.json` is `{}` (same pattern as RakshaVaani). Shadow-only disclaimer stays in UI.
+`npm start` → http://127.0.0.1:8788. Guided 5-step wizard (Start → Invoice → Packing list → Bill of lading → Review & result): labelled forms (no JSON required), clean/mistake samples, per-document paste (JSON or `Label: value` lines) and .json/.txt upload, line-item rows, plain-English must-fix/please-check results with per-document values and fixes, downloadable/copyable/printable report, local dashboard + history + auto-saved draft (browser localStorage only), mobile layout, empty/error states, and an auth-ready stub (`GET /api/auth/me` → `{authenticated:false, mode:"stub"}`; sign-in dialog saves a local profile only, no password). API: `/api/health`, `/api/samples`, `POST /api/check`, `/api/auth/me`. Vercel: import this repo, framework preset Other/Node, no build command; `src/server.js` default-exports the server and `vercel.json` is `{}` (same pattern as RakshaVaani). Shadow-only disclaimer stays in UI.
