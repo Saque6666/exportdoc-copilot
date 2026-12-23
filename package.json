@@ -1,0 +1,16 @@
+{
+  "description": "ExportDoc Copilot: shadow-only customs document mismatch checker (invoice/packing list/BL) with web UI. Zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "exportdoc-copilot",
+  "private": true,
+  "scripts": {
+    "demo": "node cli.js samples/invoice.json samples/packing-list.json samples/bill-of-lading.json",
+    "demo:mismatch": "node cli.js samples/invoice.json samples/packing-list.mismatch.json samples/bill-of-lading.mismatch.json",
+    "test": "node --test",
+    "start": "node src/server.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
