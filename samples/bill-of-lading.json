@@ -1,1 +1,26 @@
-{"_note":"SYNTHETIC sample matching samples/invoice.json. Fictitious shipment, not a real BL.","_synthetic":true,"blDate":"2026-12-23","blNumber":"SYNBL2026001","consignee":{"address":"Keileweg 1 3029 BS Rotterdam Netherlands (SYNTHETIC)","country":"Netherlands","name":"Rotterdam Footwear BV (SYNTHETIC)"},"description":"Men's leather shoes with rubber soles","documentType":"bill_of_lading","grossWeightKg":1080,"hsCode":"6403.99","invoiceNumber":"SYN-INV-2026-001","marksAndNumbers":"SYN/AMB/001-100","notifyParty":{"name":"Rotterdam Footwear BV (SYNTHETIC)"},"portOfDischarge":"Rotterdam, Netherlands","portOfLoading":"Chennai, India","shipper":{"name":"Ambur Leather Exports Pvt Ltd (SYNTHETIC)"},"totalCartons":100}
+{
+  "_note": "SYNTHETIC sample matching samples/invoice.json. Fictitious shipment, not a real BL.",
+  "_synthetic": true,
+  "blDate": "2026-12-23",
+  "blNumber": "SYNBL2026001",
+  "consignee": {
+    "address": "Keileweg 1 3029 BS Rotterdam Netherlands (SYNTHETIC)",
+    "country": "Netherlands",
+    "name": "Rotterdam Footwear BV (SYNTHETIC)"
+  },
+  "description": "Men's leather shoes with rubber soles",
+  "documentType": "bill_of_lading",
+  "grossWeightKg": 1080,
+  "hsCode": "6403.99",
+  "invoiceNumber": "SYN-INV-2026-001",
+  "marksAndNumbers": "SYN/NGT/001-100",
+  "notifyParty": {
+    "name": "Rotterdam Footwear BV (SYNTHETIC)"
+  },
+  "portOfDischarge": "Rotterdam, Netherlands",
+  "portOfLoading": "Singapore",
+  "shipper": {
+    "name": "Northgate Trading Ltd (SYNTHETIC)"
+  },
+  "totalCartons": 100
+}

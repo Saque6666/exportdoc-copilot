@@ -1,5 +1,5 @@
 {
-  "description": "ExportDoc Copilot: installable PWA (offline-capable) shadow-only customs document mismatch checker (invoice/packing list/BL) with guided wizard, history, templates and plain-English fixes. Zero dependencies.",
+  "description": "ExportDoc Copilot: multi-page installable PWA (offline-capable) shadow-only customs document mismatch checker (invoice/packing list/BL) with dashboard, step-by-step check pages, history, templates, guide, settings and plain-English fixes. Zero dependencies.",
   "engines": {
     "node": ">=18"
   },
@@ -12,5 +12,5 @@
     "start": "node src/server.js"
   },
   "type": "module",
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

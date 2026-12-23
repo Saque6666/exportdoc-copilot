@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ExportDoc Copilot — Check export documents before customs does</title>
+<title>Check export documents before customs does — ExportDoc Copilot</title>
 <meta name="description" content="Free plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers worldwide. Installable app, works offline. Shadow prototype: checks only, files nothing.">
 <meta name="theme-color" content="#0b6e4f">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -11,68 +11,81 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ExportDoc">
-<style>
-:root{--bg:#f4f7f5;--card:#fff;--ink:#14213d;--mut:#4d5d6e;--line:#dbe4de;--brand:#0b6e4f;--brand2:#095c42;--amberbg:#fff7e6;--red:#b42318;--redbg:#fef3f2;--greenbg:#ecfdf3;--radius:14px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:10px 14px;border-radius:8px}
-header{background:var(--brand);color:#fff;padding:16px}header .wrap{max-width:1060px;margin:auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:0}
-.brand{display:flex;gap:12px;align-items:center}.brand img{width:48px;height:48px;border-radius:12px}
-h1{margin:0;font-size:25px;line-height:1.15}h2{margin:0 0 6px;font-size:22px}h3{margin:18px 0 8px;font-size:16px}
-.sub{opacity:.94;margin:3px 0 0;max-width:660px;font-size:15px}.wrap{max-width:1060px;margin:auto;padding:16px}
-.warn{background:var(--amberbg);border:1px solid #e8c877;border-radius:var(--radius);padding:12px 14px;margin:14px 0;font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(20,33,61,.05)}
-button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;padding:11px 18px;font-weight:600;min-height:44px}
-button:hover{background:var(--brand2)}button.alt{background:#fff;color:var(--brand)}button.ghost{background:#fff;color:var(--ink);border-color:#b9c6bf}button.small{padding:7px 12px;min-height:38px;font-size:14px}button:disabled{opacity:.5;cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #7fc8ab;outline-offset:2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}.mut{color:var(--mut);font-size:14px}
-nav.appnav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
-nav.appnav .inner{max-width:1060px;margin:auto;display:flex;gap:4px;padding:6px 12px;overflow-x:auto}
-nav.appnav a{flex:1;text-align:center;text-decoration:none;color:var(--mut);font-weight:600;font-size:14px;padding:10px 6px;border-radius:10px;white-space:nowrap;min-height:44px}
-nav.appnav a[aria-current="page"]{background:var(--greenbg);color:var(--brand2);box-shadow:inset 0 0 0 1px var(--brand)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}.stat b{font-size:26px;display:block}.stat span{color:var(--mut);font-size:13px}
-.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.step{flex:1 1 120px;text-align:left;background:#fff;border:1px solid var(--line);color:var(--mut);padding:10px 12px;font-size:14px}.step b{display:block;color:var(--ink)}.step.active{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:#fff}.step.done{background:var(--greenbg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}.field .help{font-size:12px;color:var(--mut);margin-top:3px}
-input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #93a89c;border-radius:10px;background:#fff;color:var(--ink)}
-textarea{min-height:110px}
-.choice{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:#fff;text-align:left;color:var(--ink);width:100%}.choice:hover{border-color:var(--brand);background:var(--greenbg)}.choice b{font-size:16px}.choice p{margin:4px 0 0;color:var(--mut);font-size:14px;font-weight:400}
-details{border:1px dashed #93a89c;border-radius:var(--radius);padding:12px 14px;margin:14px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
-.score{font-size:44px;font-weight:800;line-height:1}.pass{color:var(--brand)}.fail{color:var(--red)}
-.issue{border-radius:var(--radius);padding:14px;margin:10px 0;border:1px solid}.issue.error{background:var(--redbg);border-color:#e8a49d}.issue.warning{background:var(--amberbg);border-color:#e8c877}.issue.info{background:#eff6ff;border-color:#93c5fd}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#fff;border:1px solid var(--line)}.fix{background:#fff;border-radius:10px;padding:10px 12px;margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--mut)}
-.empty{text-align:center;padding:28px 14px;color:var(--mut)}.errbox{background:var(--redbg);border:1px solid #e8a49d;border-radius:var(--radius);padding:14px;margin:12px 0}
-.hist{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:12px 0}
-dialog{border:1px solid var(--line);border-radius:16px;padding:22px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(20,33,61,.45)}
-.nav{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;justify-content:space-between;gap:10px}
-.hero{background:linear-gradient(135deg,#0b6e4f,#084c36);color:#fff;border-radius:18px;padding:26px 22px;margin:14px 0}
-.hero h2{font-size:28px;max-width:720px}.hero p{max-width:720px;opacity:.95}
-.hero button{background:#fff;color:var(--brand2);border-color:#fff}.hero button.alt{background:transparent;color:#fff;border-color:#fff}
-.pill{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:2px 11px;font-size:13px;font-weight:600}
-#netbar{display:none;background:#14213d;color:#fff;text-align:center;padding:9px 14px;font-size:14px}
-#netbar.show{display:block}
-footer{max-width:1060px;margin:auto;padding:8px 16px 28px}
-@media(max-width:700px){h1{font-size:21px}.sub{font-size:14px}.wrap{padding:12px}.card{padding:14px}.step{flex-basis:calc(50% - 6px)}.nav button{flex:1}.score{font-size:36px}.hero h2{font-size:23px}
-nav.appnav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(20,33,61,.08)}
-nav.appnav a{font-size:12px;padding:8px 2px}body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}.nav{bottom:64px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-@media print{header,nav.appnav,button,.steps,.nav,#netbar,footer{display:none!important}body{background:#fff;padding:0}.card{box-shadow:none;border:0}}
-</style></head><body>
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<div id="netbar" role="status">📴 You are offline — the installed app still works: drafts, history and on-device checks are available.</div>
-<header><div class="wrap"><div class="brand"><img src="/icons/icon-192.png" alt="" width="48" height="48"><div>
-<h1>ExportDoc Copilot</h1>
-<p class="sub">Check your invoice, packing list &amp; bill of lading against each other — in plain English, before customs, the bank or the carrier finds a mismatch. For exporters, importers &amp; brokers anywhere in the world.</p>
-</div></div><div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div></div></header>
-<nav class="appnav" aria-label="App"><div class="inner" id="appnav">
-<a href="#/home" data-view="home">🏠 Home</a><a href="#/new" data-view="new">✓ New check</a><a href="#/history" data-view="history">🕘 History</a><a href="#/templates" data-view="templates">▦ Templates</a><a href="#/help" data-view="help">? Help / Guide</a>
-</div></nav>
-<main class="wrap" id="main" tabindex="-1">
-<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system (including ICEGATE), carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device (browser local storage) — nothing is saved on a server.</p>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
+<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/" aria-current="page">🏠 Home</a>
+<a href="/dashboard">📊 Dashboard</a>
+<h2>Document check</h2>
+<a href="/check">✓ New check</a>
+<a class="sub" href="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result">🏁 Review & result</a>
+<h2>Records</h2>
+<a href="/history">🕘 History</a>
+<a href="/templates">▦ Templates & samples</a>
+<h2>Learn</h2>
+<a href="/guide">📖 Guide & glossary</a>
+<a href="/help">? Help</a>
+<h2>App</h2>
+<a href="/settings">⚙️ Settings</a>
+<a href="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
 <div id="alert" aria-live="polite"></div>
-<div id="view"></div>
+
+<section class="hero"><span class="pill">Free · No sign-up · Works offline · Any country / currency</span>
+<h1>Catch document mismatches before customs, the bank or the carrier does.</h1>
+<p>One wrong buyer name, HS code, carton count or weight can hold a whole shipment. ExportDoc Copilot compares your <b>commercial invoice, packing list and bill of lading</b> field by field and tells you — in plain English — exactly what to fix and how. No JSON, no trade-jargon degree required.</p>
+<p class="row"><a class="btn" href="/check">✓ Start a new check</a>
+<button class="alt" id="sampleBad" type="button" style="background:transparent;color:#fff;border-color:#fff">▶ See a sample with mistakes</button>
+<span id="draftSlot"></span></p></section>
+
+<div class="card"><h2>See it in 10 seconds — a real kind of mistake</h2>
+<p class="mut">Imagine a fictitious shipment of leather shoes. The three documents say:</p>
+<table><tr><th></th><th>Invoice</th><th>Packing list</th><th>Bill of lading</th></tr>
+<tr><td><b>Buyer</b></td><td>Rotterdam Footwear BV</td><td>Rotterdam Footwear B.V.</td><td><span class="fail"><b>Amsterdam</b> Footwear BV</span></td></tr>
+<tr><td><b>Cartons</b></td><td>100</td><td><span class="fail"><b>98</b></span></td><td>98</td></tr>
+<tr><td><b>HS code</b></td><td>6403.99</td><td>640399</td><td><span class="fail"><b>4202.21</b> (handbags!)</span></td></tr></table>
+<p>ExportDoc Copilot flags each one as <b>🔴 Must fix</b>, shows the exact values side by side, and explains the fix: <i>“Make the buyer name identical on all three documents — check the purchase order for the correct legal name.”</i> Harmless differences like “B.V.” vs “BV” or “6403.99” vs “640399” are <b>not</b> flagged.</p>
+<p class="row"><button id="sampleOk" type="button">▶ Try the clean sample</button>
+<a class="btn alt" href="/guide">📖 How export documents work</a></p></div>
+
+<h2 style="margin-top:20px">Everything has its own page</h2>
+<p class="mut">Like a real trade tool, each job lives in its own module — use the menu on the left (or the bar at the bottom on a phone).</p>
+<div class="grid">
+<a class="module" href="/dashboard"><span class="ico">📊</span><b>Dashboard</b><p>Your checks at a glance: pass rate, average score, draft in progress, recent results.</p></a>
+<a class="module" href="/check"><span class="ico">✓</span><b>New check</b><p>Step-by-step: invoice → packing list → bill of lading → plain-English result.</p></a>
+<a class="module" href="/history"><span class="ico">🕘</span><b>History</b><p>Every check you ran on this device. Search, reopen, export or delete.</p></a>
+<a class="module" href="/templates"><span class="ico">▦</span><b>Templates &amp; samples</b><p>One-click samples, product starters, and your own repeat-shipment templates.</p></a>
+<a class="module" href="/guide"><span class="ico">📖</span><b>Guide &amp; glossary</b><p>What each document is, what we check, and trade words in plain English.</p></a>
+<a class="module" href="/settings"><span class="ico">⚙️</span><b>Settings</b><p>Your defaults (currency, Incoterm, unit), weight tolerance, profile and your data.</p></a>
+<a class="module" href="/help"><span class="ico">?</span><b>Help</b><p>Getting started, installing the app, and fixing common problems.</p></a>
+<a class="module" href="/offline"><span class="ico">📴</span><b>Offline</b><p>What works without internet — short answer: almost everything.</p></a>
+</div>
+
+<div class="card"><h3 style="margin-top:0">How it works — 2 minutes</h3><div class="grid">
+<div><b>1. Enter 3 documents</b><p class="mut">Type into simple labelled forms, paste text, or upload a .json/.txt file. Shared details copy across with one tap.</p></div>
+<div><b>2. We cross-check everything</b><p class="mut">Buyer/exporter names, HS code, description, cartons, quantity, weights, value &amp; currency, ports, Incoterm, dates, and whether line items add up.</p></div>
+<div><b>3. Fix, then hand to a human</b><p class="mut">You get a score out of 100, “must fix” vs “please check” items, the exact values on each document, and a how-to-fix for each. Download, copy, share or print the report for your broker.</p></div></div>
+<p class="mut">This is a pre-check helper, <b>not a customs authority</b>: it files nothing anywhere. Always have a qualified broker/human review real documents before submission.</p></div>
+<div id="installSlot"></div>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
 </main>
-<footer><p class="mut">ExportDoc Copilot · <span id="ver">v0.3.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm.</p></footer>
+</div>
+<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<nav class="mobilenav" aria-label="App"><a href="/" aria-current="page"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
 <dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
 <p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
 <div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
@@ -83,395 +96,8 @@ nav.appnav a{font-size:12px;padding:8px 2px}body{padding-bottom:calc(64px + env(
 <div id="installBody"></div>
 <p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
 </dialog>
-<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>INR</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>ZAR</option></datalist>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
 <datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
 <datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
-<script>
-"use strict";
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DOCS={invoice:{title:"Commercial invoice",short:"Invoice",blurb:"What you sold, to whom, and for how much."},
- packingList:{title:"Packing list",short:"Packing list",blurb:"What is physically in the cartons, and what it weighs."},
- billOfLading:{title:"Bill of lading (BL)",short:"Bill of lading",blurb:"What the carrier says it received and will ship. (Air waybill details fit here too.)"}};
-const F={
- invoice:[["invoiceNumber","Invoice number","text","Must be cited the same way on all 3 documents.",1,"e.g. INV-2026-001"],["invoiceDate","Invoice date","date","",0,""],
- ["exporterName","Exporter / seller name","text","Exactly as registered — spelling matters.",1,"e.g. Acme Exports Ltd."],["exporterAddress","Exporter address","text","",0,"Street, city, postcode, country"],
- ["consigneeName","Buyer / consignee name","text","The overseas buyer receiving the goods.",1,"e.g. Rotterdam Footwear BV"],["consigneeAddress","Buyer address","text","",0,""],["consigneeCountry","Buyer country","text","Any country in the world.",1,"e.g. Netherlands"],
- ["notifyPartyName","Notify party (if different)","text","Who the carrier informs on arrival.",0,""],
- ["description","Goods description","text","Use the same wording on every document.",1,"e.g. Men's leather shoes with rubber soles"],["hsCode","HS code","text","6+ digits is best, e.g. 6403.99",1,"e.g. 6403.99"],
- ["totalQuantity","Total quantity","number","",1,"e.g. 1200"],["quantityUnit","Quantity unit","text","",0,"pairs / pcs / kg","units"],["totalCartons","Total cartons / packages","number","",1,"e.g. 100"],
- ["netWeightKg","Net weight (kg)","number","Goods only, without packaging.",0,"e.g. 960"],["grossWeightKg","Gross weight (kg)","number","Goods + packaging. Must be ≥ net.",0,"e.g. 1080"],
- ["currency","Currency","text","Any currency — pick or type.",1,"USD / EUR / INR","currencies"],["totalValue","Total invoice value","number","In the currency above.",1,"e.g. 22200"],
- ["countryOfOrigin","Country of origin","text","Where the goods were made.",0,"e.g. India"],["portOfLoading","Port / place of loading","text","",0,"e.g. Chennai, India"],["portOfDischarge","Port / place of discharge","text","",0,"e.g. Rotterdam, Netherlands"],
- ["incoterm","Incoterm","text","Trade term + place, e.g. FOB Chennai.",0,"e.g. FOB Chennai","incoterms"]],
- packingList:[["invoiceNumber","Invoice number it refers to","text","Copy it exactly from the invoice.",1,""],["exporterName","Exporter name","text","",1,""],
- ["consigneeName","Buyer / consignee name","text","",1,""],["consigneeCountry","Buyer country","text","",0,""],
- ["description","Goods description","text","Same wording as the invoice.",1,""],["hsCode","HS code","text","",1,"e.g. 640399"],
- ["totalQuantity","Total quantity","number","",1,""],["quantityUnit","Quantity unit","text","",0,"pairs / pcs / kg","units"],["totalCartons","Total cartons","number","",1,""],
- ["netWeightKg","Net weight (kg)","number","",1,""],["grossWeightKg","Gross weight (kg)","number","",1,""],
- ["marksAndNumbers","Marks & numbers","text","Printed on the cartons, e.g. ACME/001-100",0,""],["countryOfOrigin","Country of origin","text","",0,""]],
- billOfLading:[["blNumber","BL / AWB number","text","",0,""],["blDate","BL date","date","Usually on/after the invoice date.",0,""],["invoiceNumber","Invoice number it refers to","text","",1,""],
- ["shipperName","Shipper name","text","Should match the exporter on the invoice.",1,""],["consigneeName","Consignee name","text","",1,""],["consigneeAddress","Consignee address","text","",0,""],["consigneeCountry","Consignee country","text","",1,""],
- ["notifyPartyName","Notify party","text","",0,""],["description","Goods description","text","Same wording as the invoice.",1,""],["hsCode","HS code","text","",1,""],
- ["totalCartons","Total cartons / packages","number","",1,""],["grossWeightKg","Gross weight (kg)","number","As weighed by the carrier.",1,""],
- ["marksAndNumbers","Marks & numbers","text","",0,""],["portOfLoading","Port / place of loading","text","",0,""],["portOfDischarge","Port / place of discharge","text","",0,""],["incoterm","Incoterm","text","",0,"","","incoterms"],
- ["totalValue","Declared value (if shown on BL)","number","Leave blank if the BL shows no value.",0,""],["currency","Declared-value currency","text","",0,"USD","currencies"]]};
-const ITEMF={invoice:[["description","Item description"],["quantity","Qty"],["unitPrice","Unit price"],["totalPrice","Line total"]],
- packingList:[["description","Item"],["cartons","Cartons"],["quantity","Qty"],["netWeightKg","Net kg"],["grossWeightKg","Gross kg"]]};
-const FIELD_LABEL={"consignee.name":"Buyer name","consignee.address":"Buyer address","consignee.country":"Buyer country","exporter.name":"Exporter / shipper name","notifyParty.name":"Notify party",invoiceNumber:"Invoice number",marksAndNumbers:"Marks & numbers",hsCode:"HS code",description:"Goods description",totalCartons:"Total cartons",totalQuantity:"Total quantity",quantityUnit:"Quantity unit",grossWeightKg:"Gross weight",netWeightKg:"Net weight",currency:"Currency",totalValue:"Total value","items.totalPrice":"Invoice line total",countryOfOrigin:"Country of origin",portOfLoading:"Port of loading",portOfDischarge:"Port of discharge",incoterm:"Incoterm",invoiceDate:"Invoice date",blDate:"BL date","packingList.totalCartons":"Packing-list cartons total","packingList.totalQuantity":"Packing-list quantity total","packingList.grossWeightKg":"Packing-list gross-weight total","packingList.netWeightKg":"Packing-list net-weight total"};
-const docName=d=>({invoice:"Invoice",packingList:"Packing list",billOfLading:"Bill of lading"}[d]||d);
-const plainMsg=m=>String(m).replace(/packingList/g,"packing list").replace(/billOfLading/g,"bill of lading").replace(/invoiceNumber/g,"invoice number").replace(/totalCartons/g,"total cartons").replace(/totalQuantity/g,"total quantity").replace(/grossWeightKg/g,"gross weight (kg)").replace(/netWeightKg/g,"net weight (kg)").replace(/totalValue/g,"total value").replace(/hsCode/g,"HS code").replace(/consignee\.name/g,"buyer name").replace(/consignee\.country/g,"buyer country").replace(/exporter\.name/g,"exporter name");
-let step=0,result=null,view="home";
-const blank=()=>({invoice:{},packingList:{},billOfLading:{},items:{invoice:[],packingList:[]}});
-let data=blank();
-try{const d=JSON.parse(localStorage.getItem("exportdoc.draft")||"null");if(d&&d.invoice)data={...blank(),...d,items:{...blank().items,...(d.items||{})}};}catch(e){}
-const saveDraft=()=>{try{localStorage.setItem("exportdoc.draft",JSON.stringify(data));}catch(e){}};
-const hist=()=>{try{return JSON.parse(localStorage.getItem("exportdoc.history")||"[]");}catch(e){return[];}};
-const templates=()=>{try{return JSON.parse(localStorage.getItem("exportdoc.templates")||"[]");}catch(e){return[];}};
-const STEPS=["Start","Invoice","Packing list","Bill of lading","Review & result"];
-function fromDoc(doc,o){o=o||{};const f={};
- const map={invoiceNumber:o.invoiceNumber,invoiceDate:o.invoiceDate,blNumber:o.blNumber,blDate:o.blDate||o.issueDate,
- exporterName:o.exporter?.name,exporterAddress:o.exporter?.address,shipperName:o.shipper?.name,
- consigneeName:o.consignee?.name,consigneeAddress:o.consignee?.address,consigneeCountry:o.consignee?.country,
- notifyPartyName:o.notifyParty?.name,description:o.description,hsCode:o.hsCode,totalQuantity:o.totalQuantity,
- quantityUnit:o.quantityUnit,totalCartons:o.totalCartons??o.packages,netWeightKg:o.netWeightKg,grossWeightKg:o.grossWeightKg,
- currency:o.currency,totalValue:o.totalValue,countryOfOrigin:o.countryOfOrigin,portOfLoading:o.portOfLoading,
- portOfDischarge:o.portOfDischarge,incoterm:o.incoterm,marksAndNumbers:o.marksAndNumbers};
- for(const[k]of F[doc])if(map[k]!==undefined&&map[k]!==null)f[k]=map[k];return f;}
-function toDoc(doc){const f=data[doc],n=v=>v===""||v===undefined?undefined:(isNaN(Number(v))?v:Number(v)),s=v=>v===""?undefined:v;
- const o={invoiceNumber:s(f.invoiceNumber),description:s(f.description),hsCode:s(f.hsCode),
-  consignee:{name:s(f.consigneeName),address:s(f.consigneeAddress),country:s(f.consigneeCountry)},
-  notifyParty:f.notifyPartyName?{name:f.notifyPartyName}:undefined,
-  totalCartons:n(f.totalCartons),totalQuantity:n(f.totalQuantity),quantityUnit:s(f.quantityUnit),
-  netWeightKg:n(f.netWeightKg),grossWeightKg:n(f.grossWeightKg),currency:s(f.currency),totalValue:n(f.totalValue),
-  countryOfOrigin:s(f.countryOfOrigin),portOfLoading:s(f.portOfLoading),portOfDischarge:s(f.portOfDischarge),
-  incoterm:s(f.incoterm),marksAndNumbers:s(f.marksAndNumbers)};
- if(doc==="invoice")Object.assign(o,{invoiceDate:s(f.invoiceDate),exporter:{name:s(f.exporterName),address:s(f.exporterAddress)}});
- if(doc==="packingList")o.exporter={name:s(f.exporterName)};
- if(doc==="billOfLading")Object.assign(o,{blNumber:s(f.blNumber),blDate:s(f.blDate),shipper:{name:s(f.shipperName)}});
- if(data.items[doc]?.length)o.items=data.items[doc].filter(r=>Object.values(r).some(v=>v!==""&&v!==undefined))
-   .map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,k==="description"?v:n(v)])));
- return o;}
-const payload=()=>({invoice:toDoc("invoice"),packingList:toDoc("packingList"),billOfLading:toDoc("billOfLading")});
-function loadSet(set){for(const d of Object.keys(DOCS)){data[d]=fromDoc(d,set[d]);data.items[d]=(set[d]?.items||[]).map(r=>({...r}));}result=null;saveDraft();}
-function alertBox(msg,kind){$("#alert").innerHTML=msg?`<div class="${kind==="err"?"errbox":"warn"}" role="alert">${msg}</div>`:"";
- if(msg)$("#alert").scrollIntoView({block:"nearest"});}
-function collect(){$$("[data-doc]").forEach(el=>{data[el.dataset.doc][el.dataset.key]=el.value.trim();});
- $$("[data-item]").forEach(el=>{const r=data.items[el.dataset.item][+el.dataset.row];if(r)r[el.dataset.key]=el.value.trim();});saveDraft();}
-const SYN={"invoice number":"invoiceNumber","invoice no":"invoiceNumber","buyer name":"consigneeName","consignee name":"consigneeName","consignee":"consigneeName","buyer":"consigneeName","buyer country":"consigneeCountry","consignee country":"consigneeCountry","buyer address":"consigneeAddress","consignee address":"consigneeAddress","exporter name":"exporterName","exporter":"exporterName","seller":"exporterName","shipper name":"shipperName","shipper":"shipperName","notify party":"notifyPartyName","goods description":"description","description":"description","hs code":"hsCode","hscode":"hsCode","total quantity":"totalQuantity","quantity":"totalQuantity","quantity unit":"quantityUnit","unit":"quantityUnit","total cartons":"totalCartons","cartons":"totalCartons","packages":"totalCartons","net weight":"netWeightKg","net weight kg":"netWeightKg","gross weight":"grossWeightKg","gross weight kg":"grossWeightKg","currency":"currency","total value":"totalValue","value":"totalValue","country of origin":"countryOfOrigin","origin":"countryOfOrigin","port of loading":"portOfLoading","port of discharge":"portOfDischarge","incoterm":"incoterm","marks and numbers":"marksAndNumbers","marks & numbers":"marksAndNumbers","invoice date":"invoiceDate","bl number":"blNumber","bl date":"blDate"};
-function parsePaste(doc,text){text=text.trim();if(!text)throw new Error("Nothing pasted yet — paste the document text first.");
- if(text.startsWith("{")){let o;try{o=JSON.parse(text);}catch(e){throw new Error("That looks like JSON but it does not parse ("+e.message+"). Fix it, or paste plain “Label: value” lines instead.");}
-  const inner=o[doc]||o;data[doc]=fromDoc(doc,inner);data.items[doc]=(inner.items||[]).map(r=>({...r}));return "form filled from JSON";}
- let hit=0;for(const line of text.split(/\n/)){const m=line.match(/^\s*([^:=\t]{2,40})\s*[:=\t]\s*(.+)$/);if(!m)continue;
-  const key=SYN[m[1].trim().toLowerCase()];if(key&&F[doc].some(f=>f[0]===key)){data[doc][key]=m[2].trim().replace(/,/g,"");hit++;}}
- if(!hit)throw new Error("We could not recognise any labelled lines. Use lines like “Invoice number: INV-1”, one per line — or just type into the form.");
- return hit+" field(s) filled from your paste";}
-async function readFile(file){if(!file)return"";if(file.size>1e6)throw new Error("That file is over 1 MB. Upload the JSON/text version of the document (PDF/photo reading is not supported yet).");return await file.text();}
-function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}
-/* ---------- shared bits ---------- */
-function statsHtml(){const h=hist();return `<div class="stats">
-<div class="stat"><b>${h.length}</b><span>checks done (this device)</span></div>
-<div class="stat"><b>${h.length?Math.round(h.filter(x=>x.ok).length/h.length*100)+"%":"—"}</b><span>passed first time</span></div>
-<div class="stat"><b>${h.length?Math.round(h.reduce((a,x)=>a+x.score,0)/h.length):"—"}</b><span>average score / 100</span></div>
-<div class="stat"><b>${h.reduce((a,x)=>a+(x.errors||0),0)}</b><span>“must fix” items found</span></div></div>`;}
-function histRows(list){return list.length?list.map((x,i)=>`<div class="hist"><div><b class="${x.ok?"pass":"fail"}">${x.ok?"✓ Passed":"✗ Must fix"}</b> · Score ${x.score}/100 · ${esc(x.invoiceNumber||"No invoice no.")}<br><span class="mut">${esc(x.consignee||"")} · ${new Date(x.at).toLocaleString()} · ${x.errors} must-fix, ${x.warnings} to check</span></div>
- <div class="row"><button class="alt small" data-restore="${x._i}" type="button">Open</button><button class="ghost small" data-del="${x._i}" type="button">Delete</button></div></div>`).join("")
- :`<div class="empty"><b>No checks yet.</b><br>Run your first check — try a sample to see how it works in 10 seconds.</div>`;}
-function bindHist(){$$("[data-restore]").forEach(b=>b.onclick=()=>{const x=hist()[+b.dataset.restore];if(!x)return;data=x.data;result=x.result;step=4;saveDraft();location.hash="#/new";render();});
- $$("[data-del]").forEach(b=>b.onclick=()=>{const a=hist();a.splice(+b.dataset.del,1);localStorage.setItem("exportdoc.history",JSON.stringify(a));render();});}
-const installCard=()=>isStandalone()?`<div class="card"><h3 style="margin-top:0">✓ App installed</h3><p class="mut">You are using the installed app. It works offline — drafts, history, templates and checks stay on this device.</p></div>`
- :`<div class="card"><h3 style="margin-top:0">📱 Install this app — free, 10 seconds</h3>
- <p class="mut">Add ExportDoc Copilot to your home screen like a real app: full-screen, works offline (even checks run on-device), and your history is one tap away. No app store, no account.</p>
- <p class="row"><button class="installBtn" type="button">⬇ Install app</button><button class="ghost small" id="installHelp" type="button">How to install on my phone/computer</button></p></div>`;
-
-/* ---------- Home ---------- */
-function homeView(){const h=hist().map((x,i)=>({...x,_i:i})),hasDraft=Object.values(data.invoice).some(v=>v!=="");
- return `<section class="hero"><span class="pill">Free · No sign-up · Works offline · Any country / currency</span>
- <h2>Catch document mismatches before customs, the bank or the carrier does.</h2>
- <p>One wrong buyer name, HS code, carton count or weight can hold a whole shipment. ExportDoc Copilot compares your <b>commercial invoice, packing list and bill of lading</b> field by field and tells you — in plain English — exactly what to fix and how. No JSON, no trade jargon degree required.</p>
- <p class="row"><button id="heroNew" type="button">✓ Start a new check</button>
- <button class="alt" id="heroSample" type="button">▶ See a sample with mistakes</button>
- ${hasDraft?`<button class="alt" id="heroDraft" type="button">↩ Continue draft (${esc(data.invoice.invoiceNumber||"unnamed")})</button>`:""}</p></section>
- ${installCard()}
- <h3>Your dashboard</h3>${statsHtml()}
- <div class="card"><div class="row spread"><h3 style="margin:0">Recent checks</h3><a href="#/history">See all history →</a></div>
- ${histRows(h.slice(0,5))}</div>
- <div class="card"><h3 style="margin-top:0">How it works — 2 minutes</h3><div class="grid">
- <div><b>1. Enter 3 documents</b><p class="mut">Type into simple labelled forms, paste text, or upload a .json/.txt file. Shared details copy across with one tap.</p></div>
- <div><b>2. We cross-check everything</b><p class="mut">Buyer/exporter names, HS code, description, cartons, quantity, weights, value &amp; currency, ports, Incoterm, dates, and whether line items add up.</p></div>
- <div><b>3. Fix, then hand to a human</b><p class="mut">You get a score out of 100, “must fix” vs “please check” items, the exact values on each document, and a how-to-fix for each. Download, copy, share or print the report for your broker/CHA.</p></div></div>
- <p class="mut">This is a pre-check helper, <b>not a customs authority</b>: it files nothing anywhere. Always have a qualified broker/human review real documents before submission.</p></div>`;}
-function bindHome(){$("#heroNew").onclick=()=>{step=0;location.hash="#/new";render();};
- $("#heroSample").onclick=()=>{location.hash="#/new";loadSample("mismatch");};
- const d=$("#heroDraft");if(d)d.onclick=()=>{step=1;location.hash="#/new";render();};bindHist();bindInstall();}
-
-/* ---------- New check wizard ---------- */
-function startPanel(){const hasDraft=Object.values(data.invoice).some(v=>v!=="");
- return `<h2>Step 1 — How do you want to start?</h2><p class="mut">No JSON, no account, no filing. Type the details from your documents, or try a sample first. Everything stays on this device.</p>
- <div class="grid">
- <button class="choice" id="sampleOk" type="button"><b>▶ Try the clean sample</b><p>A fictitious shipment (leather shoes, Chennai → Rotterdam) where all 3 documents agree. See a passing result.</p></button>
- <button class="choice" id="sampleBad" type="button"><b>▶ Try the sample with mistakes</b><p>The same shipment with planted mismatches — wrong buyer, HS code, cartons, weight and value. See exactly how fixes are explained.</p></button>
- <button class="choice" id="blankBtn" type="button"><b>✎ Start blank with my documents</b><p>Fill in simple labelled forms, one document at a time. Takes about 2 minutes.</p></button>
- ${hasDraft?`<button class="choice" id="draftBtn" type="button"><b>↩ Continue my saved draft</b><p>Invoice ${esc(data.invoice.invoiceNumber||"(no number yet)")} — auto-saved on this device as you type.</p></button>`:""}
- </div>
- <details><summary>Advanced: paste or upload a full document set (JSON)</summary>
- <p class="mut">For broker/software users who already export JSON: <code>{"invoice":{…},"packingList":{…},"billOfLading":{…}}</code>. This is optional — the forms do the same job.</p>
- <div class="field"><label for="bulkPaste">Paste JSON here</label><textarea id="bulkPaste" placeholder='{"invoice": {...}, "packingList": {...}, "billOfLading": {...}}'></textarea></div>
- <p class="row"><button class="alt small" id="bulkLoad" type="button">Load pasted set</button>
- <label class="mut">or upload a .json file <input type="file" id="bulkFile" accept=".json,.txt,application/json" style="width:auto"></label></p></details>`;}
-function itemRow(doc,r,i){return `<div class="grid" style="margin-bottom:8px">${ITEMF[doc].map(([k,label])=>`<div class="field"><label for="it-${doc}-${i}-${k}">${label} ${i+1}</label>
- <input id="it-${doc}-${i}-${k}" data-item="${doc}" data-row="${i}" data-key="${k}" ${k!=="description"?'type="number" inputmode="decimal" step="any"':""} value="${esc(r[k]??"")}"></div>`).join("")}
- <div class="field"><label>&nbsp;</label><button class="ghost small" data-rmitem="${i}" type="button">Remove line ${i+1}</button></div></div>`;}
-function docPanel(doc){const d=DOCS[doc];
- const fields=F[doc].map(([k,label,type,help,req,ph,list])=>`<div class="field"><label for="f-${doc}-${k}">${label}${req?' <span aria-hidden="true">*</span>':""}</label>
- <input id="f-${doc}-${k}" data-doc="${doc}" data-key="${k}" type="${type}" ${type==="number"?'inputmode="decimal" step="any"':""} ${list?`list="${list}"`:""} value="${esc(data[doc][k]??"")}" placeholder="${esc(ph||"")}" ${req?'aria-required="true"':""}>
- ${help?`<div class="help">${help}</div>`:""}</div>`).join("");
- let items="";
- if(ITEMF[doc])items=`<h3>Line items <span class="mut">(optional, but recommended — we check they add up)</span></h3>
- <div id="items">${data.items[doc].map((r,i)=>itemRow(doc,r,i)).join("")||`<p class="mut">No line items added yet.</p>`}</div>
- <button class="alt small" id="addItem" type="button">+ Add a line item</button>`;
- return `<h2>Step ${step+1} — ${d.title}</h2><p class="mut">${d.blurb} Copy the values exactly as printed. Fields marked * are needed for a meaningful check; you can still continue and we will tell you what is missing.</p>
- <div class="grid">${fields}</div>${items}
- <details><summary>Or paste / upload this document instead of typing</summary>
- <p class="mut">Paste JSON for this document, or plain lines like <code>Invoice number: INV-1</code> (one per line). We fill the form for you — check it before continuing.</p>
- <div class="field"><label for="paste-${doc}">Paste ${d.short.toLowerCase()} text</label><textarea id="paste-${doc}" placeholder="Invoice number: INV-2026-001&#10;Buyer name: …&#10;HS code: 6403.99"></textarea></div>
- <p class="row"><button class="alt small" id="pasteBtn" type="button">Fill form from paste</button>
- <label class="mut">or upload .json/.txt <input type="file" id="file-${doc}" accept=".json,.txt,application/json" style="width:auto"></label></p></details>
- <p class="row">${doc!=="invoice"?'<button class="ghost small" id="copyPrev" type="button">Copy shared details from the previous document</button>':""}
- <button class="ghost small" id="clearDoc" type="button">Clear this document</button></p>`;}
-function reviewPanel(){
- const rows=Object.keys(DOCS).map(doc=>{const filled=F[doc].filter(([k])=>data[doc][k]!==""&&data[doc][k]!==undefined).length;
-  const missing=F[doc].filter(f=>f[4]&&!data[doc][f[0]]).map(f=>f[1]);
-  return `<tr><td><b>${DOCS[doc].title}</b></td><td>${filled} of ${F[doc].length} fields filled</td>
-  <td>${missing.length?`<span class="fail">Missing: ${esc(missing.join(", "))}</span>`:'<span class="pass">All key fields present ✓</span>'}</td>
-  <td><button class="alt small" data-goto="${Object.keys(DOCS).indexOf(doc)+1}" type="button">Edit</button></td></tr>`;}).join("");
- let out=`<h2>Step 5 — Review &amp; result</h2><p class="mut">Here is what you entered. Press <b>Run the check</b> and we compare all three documents field by field.${navigator.onLine?"":" <b>You are offline — the check will run on this device.</b>"}</p>
- <table><tr><th>Document</th><th>Filled in</th><th>Key fields</th><th></th></tr>${rows}</table><div id="result" aria-live="polite">`;
- out+=result?resultHtml(result):`<div class="empty"><b>Not checked yet.</b><br>Your result will appear here in plain English: what matches, what must be fixed, and how to fix each item.</div>`;
- return out+"</div>";}
-function resultHtml(r){const head=r.ok
- ?`<div class="row"><div class="score pass">${r.score}/100</div><div><b class="pass" style="font-size:20px">✓ Ready for human review</b><br><span class="mut">No must-fix mismatches found${r.summary.warnings?`, but ${r.summary.warnings} item(s) below are worth a look`:""}. This is not a filing — a broker/human must still review before any real submission.</span></div></div>`
- :`<div class="row"><div class="score fail">${r.score}/100</div><div><b class="fail" style="font-size:20px">✗ Fix ${r.summary.errors} item${r.summary.errors===1?"":"s"} before submitting</b><br><span class="mut">${r.summary.warnings} further item(s) to double-check. Each item below says what differs and exactly how to fix it.</span></div></div>`;
- const issues=r.issues.length?r.issues.map(i=>`<article class="issue ${esc(i.severity)}">
-  <span class="tag">${i.severity==="error"?"🔴 Must fix":i.severity==="warning"?"🟠 Please check":"ℹ️ Note"}</span>
-  <b> ${esc(FIELD_LABEL[i.field]||i.field)}</b><p style="margin:6px 0">${esc(plainMsg(i.message))}</p>
-  ${i.values&&Object.keys(i.values).length?`<table>${Object.entries(i.values).map(([k,v])=>`<tr><td style="width:180px"><b>${esc(docName(k))}</b></td><td>${esc(typeof v==="object"&&v!==null?Object.entries(v).map(([a,b])=>`${FIELD_LABEL[a]||a}: ${b}`).join(", "):(v??"— missing —"))}</td></tr>`).join("")}</table>`:""}
-  <div class="fix"><b>How to fix:</b> ${esc(plainMsg(i.suggestion||""))}</div></article>`).join("")
- :`<div class="empty"><b>🎉 Everything agrees.</b><br>Buyer, HS code, cartons, weights and value all match across the three documents.</div>`;
- return `<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">${head}${issues}
- <p class="row"><button class="alt small" id="dlReport" type="button">⬇ Download report (.txt)</button>
- <button class="alt small" id="dlJson" type="button">⬇ Download data (.json)</button>
- <button class="alt small" id="copyReport" type="button">Copy report</button>
- <button class="alt small" id="shareReport" type="button">Share report</button>
- <button class="ghost small" id="printReport" type="button">Print / save PDF</button>
- <button class="ghost small" id="saveTemplate" type="button">Save as template</button>
- <button class="ghost small" id="newCheck" type="button">Start a new check</button></p>
- <p class="mut">Saved automatically to <a href="#/history">History</a> on this device.</p>`;}
-function reportText(r){return `ExportDoc Copilot — document mismatch report (shadow prototype, not a filing, not a customs authority)\nInvoice: ${data.invoice.invoiceNumber||"-"}  Buyer: ${data.invoice.consigneeName||"-"}\nResult: ${r.ok?"PASS — no must-fix items":"FAIL — must-fix items found"}  Score: ${r.score}/100  Must fix: ${r.summary.errors}  Please check: ${r.summary.warnings}\n\n`+
- (r.issues.length?r.issues.map(i=>`[${i.severity==="error"?"MUST FIX":"PLEASE CHECK"}] ${FIELD_LABEL[i.field]||i.field}: ${plainMsg(i.message)}\n  How to fix: ${plainMsg(i.suggestion||"")}`).join("\n\n"):"No mismatches found.")+
- `\n\nShadow prototype only — not customs/legal/tax advice. Human review required before any real submission.`;}
-function newView(){return `<nav class="steps" aria-label="Progress">${STEPS.map((s,i)=>`<button type="button" class="step ${i===step?"active":i<step?"done":""}" data-step="${i}" ${i===step?'aria-current="step"':""}><b>${i+1}. ${s}</b>${["Pick a starting point","What you sold","What is in the cartons","What the carrier shipped","Check & fix"][i]}</button>`).join("")}</nav>
- <section class="card" id="panel">${step===0?startPanel():step===4?reviewPanel():docPanel(Object.keys(DOCS)[step-1])}</section>
- <div class="nav"><button class="ghost" id="backBtn" type="button" ${step===0?"disabled":""}>← Back</button>
- <button id="nextBtn" type="button">${step===4?(result?"Check again":"Run the check ✓"):"Continue →"}</button></div>`;}
-async function loadSample(kind){alertBox("Loading sample…");
- try{const r=await fetch("/api/samples");if(!r.ok)throw new Error("server returned "+r.status);
-  loadSet((await r.json())[kind]);alertBox("");step=1;view="new";render();
- }catch(e){alertBox(`<b>Could not load the sample.</b> ${esc(e.message)}. If you are offline and have opened the app before, the sample is cached — reconnect once and try again, or start blank and type the details.`,"err");}}
-async function runCheck(){collect();alertBox("Checking all three documents against each other…");const btn=$("#nextBtn");if(btn)btn.disabled=true;
- const p=payload();let usedOffline=false;
- try{
-  if(!navigator.onLine)throw new Error("offline");
-  const r=await fetch("/api/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(p)});
-  const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||("server returned "+r.status));
-  result=body;
- }catch(e){
-  try{const m=await import("/checker.js");result=m.checkDocuments(p.invoice,p.packingList,p.billOfLading);usedOffline=true;}
-  catch(e2){result=null;alertBox(`<b>The check could not run.</b> ${esc(e.message)}. Your entries are saved as a draft on this device — press “Run the check” again when you are back online.`,"err");if(btn)btn.disabled=false;render();return;}
- }
- alertBox(usedOffline?"✓ Checked on this device (offline mode) — same rules as the server.":"");
- const h=hist();h.unshift({at:Date.now(),ok:result.ok,score:result.score,errors:result.summary.errors,warnings:result.summary.warnings,
-  invoiceNumber:data.invoice.invoiceNumber||"",consignee:data.invoice.consigneeName||"",data:JSON.parse(JSON.stringify(data)),result});
- try{localStorage.setItem("exportdoc.history",JSON.stringify(h.slice(0,50)));}catch(e){}
- if(btn)btn.disabled=false;render();}
-function bindNew(){const doc=Object.keys(DOCS)[step-1];
- $$("[data-step]").forEach(b=>b.onclick=()=>{collect();step=+b.dataset.step;render();});
- $("#backBtn").onclick=()=>{collect();if(step>0)step--;alertBox("");render();};
- $("#nextBtn").onclick=()=>{collect();alertBox("");
-  if(step<4){if(doc){const missing=F[doc].filter(f=>f[4]&&!data[doc][f[0]]);
-    if(missing.length)alertBox(`Heads up: <b>${esc(missing.map(f=>f[1]).join(", "))}</b> ${missing.length===1?"is":"are"} still blank on this document. You can continue — the result will flag ${missing.length===1?"it":"them"} as “must fix”.`);}
-   step++;render();window.scrollTo({top:0,behavior:"smooth"});}
-  else runCheck();};
- if(step===0){$("#sampleOk").onclick=()=>loadSample("matching");$("#sampleBad").onclick=()=>loadSample("mismatch");
-  $("#blankBtn").onclick=()=>{data=blank();result=null;saveDraft();step=1;render();};
-  const db=$("#draftBtn");if(db)db.onclick=()=>{step=1;render();};
-  $("#bulkLoad").onclick=()=>{try{const o=JSON.parse($("#bulkPaste").value);
-    if(!o.invoice&&!o.packingList&&!o.billOfLading)throw new Error("expected keys invoice / packingList / billOfLading");
-    loadSet(o);alertBox("");step=1;render();}catch(e){alertBox(`<b>That JSON could not be loaded:</b> ${esc(e.message)}`,"err");}};
-  $("#bulkFile").onchange=async e=>{try{$("#bulkPaste").value=await readFile(e.target.files[0]);$("#bulkLoad").click();}catch(err){alertBox(esc(err.message),"err");}};}
- if(doc){$$("[data-doc],[data-item]").forEach(el=>el.addEventListener("input",collect));
-  const add=$("#addItem");if(add)add.onclick=()=>{collect();data.items[doc].push({});saveDraft();render();};
-  $$("[data-rmitem]").forEach(b=>b.onclick=()=>{collect();data.items[doc].splice(+b.dataset.rmitem,1);saveDraft();render();});
-  $("#pasteBtn").onclick=()=>{try{collect();const msg=parsePaste(doc,$("#paste-"+doc).value);saveDraft();render();alertBox(`✓ ${esc(msg)} — please eyeball the form before continuing.`);}catch(e){alertBox(esc(e.message),"err");}};
-  $("#file-"+doc).onchange=async e=>{try{$("#paste-"+doc).value=await readFile(e.target.files[0]);$("#pasteBtn").click();}catch(err){alertBox(esc(err.message),"err");}};
-  $("#clearDoc").onclick=()=>{data[doc]={};data.items[doc]=[];saveDraft();render();};
-  const cp=$("#copyPrev");if(cp)cp.onclick=()=>{collect();const prev=Object.keys(DOCS)[step-2];let n=0;
-   for(const[k]of F[doc]){const src=k==="shipperName"?"exporterName":k;
-    if(!data[doc][k]&&data[prev][src]){data[doc][k]=data[prev][src];n++;}}
-   saveDraft();render();alertBox(n?`✓ Copied ${n} shared detail(s) from the ${DOCS[prev].short.toLowerCase()}. Now change anything that is genuinely different on this document — those differences are what we check.`:"Nothing to copy yet — fill the previous document first, or this one is already filled.");};}
- if(step===4){$$("[data-goto]").forEach(b=>b.onclick=()=>{step=+b.dataset.goto;render();});
-  if(result){$("#dlReport").onclick=()=>download("exportdoc-report-"+(data.invoice.invoiceNumber||"check")+".txt",reportText(result));
-   $("#dlJson").onclick=()=>download("exportdoc-check-"+(data.invoice.invoiceNumber||"check")+".json",JSON.stringify({documents:payload(),result},null,2),"application/json");
-   $("#copyReport").onclick=async()=>{try{await navigator.clipboard.writeText(reportText(result));alertBox("✓ Report copied — paste it into WhatsApp/email for your broker.");}catch(e){alertBox("Copy was blocked by the browser — use Download instead.","err");}};
-   $("#shareReport").onclick=async()=>{const t=reportText(result);
-    if(navigator.share){try{await navigator.share({title:"ExportDoc Copilot report",text:t});}catch(e){}}
-    else{try{await navigator.clipboard.writeText(t);alertBox("✓ Sharing is not available here, so the report was copied instead.");}catch(e){alertBox("Use Download instead — sharing/copy was blocked.","err");}}};
-   $("#printReport").onclick=()=>window.print();
-   $("#saveTemplate").onclick=()=>saveAsTemplate();
-   $("#newCheck").onclick=()=>{data=blank();result=null;saveDraft();step=0;render();window.scrollTo({top:0,behavior:"smooth"});};}}}
-/* ---------- History ---------- */
-let histQuery="",histFilter="all";
-function historyView(){const all=hist().map((x,i)=>({...x,_i:i}));
- const q=histQuery.toLowerCase();
- const list=all.filter(x=>(histFilter==="all"||(histFilter==="pass"?x.ok:!x.ok))&&(!q||(x.invoiceNumber+" "+x.consignee).toLowerCase().includes(q)));
- return `<h2>History — saved checks</h2><p class="mut">Saved only on this device (browser local storage), newest first, up to 50. Open any check to see its result again or re-run it after fixing the documents.</p>
- ${statsHtml()}
- <div class="card"><div class="grid">
- <div class="field"><label for="histSearch">Search invoice number or buyer</label><input id="histSearch" type="search" value="${esc(histQuery)}" placeholder="e.g. INV-2026 or Rotterdam"></div>
- <div class="field"><label for="histFilter">Show</label><select id="histFilter">
- <option value="all" ${histFilter==="all"?"selected":""}>All checks</option>
- <option value="pass" ${histFilter==="pass"?"selected":""}>Passed only</option>
- <option value="fail" ${histFilter==="fail"?"selected":""}>Must-fix only</option></select></div></div>
- <p class="row" style="margin-top:12px"><a href="#/new"><button type="button">✓ New check</button></a>
- <button class="alt small" id="exportHist" type="button" ${all.length?"":"disabled"}>⬇ Export history (.json)</button>
- <button class="ghost small" id="clearHist" type="button" ${all.length?"":"disabled"}>Clear history</button></p>
- <div id="histList">${all.length?(list.length?histRows(list):`<div class="empty"><b>No checks match that search.</b><br>Try a different invoice number or buyer name.</div>`):histRows([])}</div></div>`;}
-function bindHistory(){const s=$("#histSearch");s.oninput=()=>{histQuery=s.value;const pos=s.selectionStart;render();const n=$("#histSearch");n.focus();n.setSelectionRange(pos,pos);};
- $("#histFilter").onchange=e=>{histFilter=e.target.value;render();};
- $("#clearHist").onclick=()=>{if(confirm("Delete all saved checks on this device? This cannot be undone.")){localStorage.removeItem("exportdoc.history");render();}};
- $("#exportHist").onclick=()=>download("exportdoc-history.json",JSON.stringify(hist(),null,2),"application/json");
- bindHist();}
-
-/* ---------- Templates / Samples ---------- */
-const STARTERS=[
- {id:"general",name:"🌍 General goods (any country)",desc:"Neutral starter: USD, FOB, pcs. Fill in your parties, goods and route.",patch:{currency:"USD",incoterm:"FOB",quantityUnit:"pcs"}},
- {id:"footwear",name:"👟 Footwear & leather goods",desc:"Pairs, HS 6403 example wording. Change the HS code to your exact product.",patch:{currency:"USD",incoterm:"FOB",quantityUnit:"pairs",description:"Leather shoes with rubber soles",hsCode:"6403.99"}},
- {id:"textiles",name:"🧵 Textiles & garments",desc:"Pieces, CIF wording. Add your fabric composition to the description.",patch:{currency:"USD",incoterm:"CIF",quantityUnit:"pcs",description:"Cotton garments"}},
- {id:"electronics",name:"🔌 Electronics",desc:"Units, FCA (air-freight friendly). Model numbers belong in line items.",patch:{currency:"USD",incoterm:"FCA",quantityUnit:"units",description:"Electronic goods"}},
- {id:"agri",name:"🌾 Food & agriculture",desc:"Kilograms, FOB. Watch net vs gross weight closely for bulk goods.",patch:{currency:"USD",incoterm:"FOB",quantityUnit:"kg",description:"Agricultural produce"}}];
-function applyStarter(patch){data=blank();result=null;
- for(const d of Object.keys(DOCS))for(const[k,v]of Object.entries(patch))if(F[d].some(f=>f[0]===k))data[d][k]=v;
- saveDraft();step=1;location.hash="#/new";render();
- alertBox("✓ Starter applied — now fill in your exporter, buyer, quantities and weights, document by document.");}
-function saveAsTemplate(){collect();const name=prompt("Name this template (e.g. “Weekly Rotterdam buyer”):",data.invoice.consigneeName||"My template");
- if(!name)return;const t=templates();t.unshift({name,at:Date.now(),data:JSON.parse(JSON.stringify(data))});
- try{localStorage.setItem("exportdoc.templates",JSON.stringify(t.slice(0,20)));alertBox(`✓ Template “${esc(name)}” saved on this device. Find it under Templates.`);}
- catch(e){alertBox("Could not save the template — device storage may be full.","err");}}
-function templatesView(){const t=templates();
- return `<h2>Templates &amp; samples</h2><p class="mut">Start faster: use a sample to learn, a starter for your product type, or save your own repeat shipment as a template (parties, route and wording pre-filled — you just update numbers).</p>
- <div class="card"><h3 style="margin-top:0">Samples (synthetic, fictitious)</h3><div class="grid">
- <button class="choice" id="tplSampleOk" type="button"><b>▶ Clean sample</b><p>All 3 documents agree — score 100.</p></button>
- <button class="choice" id="tplSampleBad" type="button"><b>▶ Sample with mistakes</b><p>Planted mismatches with plain-English fixes.</p></button></div></div>
- <div class="card"><h3 style="margin-top:0">Product starters</h3><div class="grid">
- ${STARTERS.map(s=>`<button class="choice" data-starter="${s.id}" type="button"><b>${s.name}</b><p>${s.desc}</p></button>`).join("")}</div></div>
- <div class="card"><div class="row spread"><h3 style="margin:0">My saved templates</h3>
- <button class="alt small" id="tplSaveCurrent" type="button">Save current draft as template</button></div>
- ${t.length?t.map((x,i)=>`<div class="hist"><div><b>${esc(x.name)}</b><br><span class="mut">Saved ${new Date(x.at).toLocaleString()} · Invoice ${esc(x.data?.invoice?.invoiceNumber||"—")} · ${esc(x.data?.invoice?.consigneeName||"")}</span></div>
- <div class="row"><button class="alt small" data-tpluse="${i}" type="button">Use template</button><button class="ghost small" data-tpldel="${i}" type="button">Delete</button></div></div>`).join("")
- :`<div class="empty"><b>No templates yet.</b><br>Fill in a check once, then “Save as template” on the result screen — perfect for repeat buyers and weekly shipments.</div>`}</div>`;}
-function bindTemplates(){$("#tplSampleOk").onclick=()=>{location.hash="#/new";loadSample("matching");};
- $("#tplSampleBad").onclick=()=>{location.hash="#/new";loadSample("mismatch");};
- $$("[data-starter]").forEach(b=>b.onclick=()=>applyStarter(STARTERS.find(s=>s.id===b.dataset.starter).patch));
- $("#tplSaveCurrent").onclick=()=>{saveAsTemplate();render();};
- $$("[data-tpluse]").forEach(b=>b.onclick=()=>{const x=templates()[+b.dataset.tpluse];if(!x)return;data=JSON.parse(JSON.stringify(x.data));result=null;saveDraft();step=1;location.hash="#/new";render();alertBox(`✓ Template “${esc(x.name)}” loaded — update the invoice number, dates and numbers for this shipment.`);});
- $$("[data-tpldel]").forEach(b=>b.onclick=()=>{const t=templates();t.splice(+b.dataset.tpldel,1);localStorage.setItem("exportdoc.templates",JSON.stringify(t));render();});}
-
-/* ---------- Help / Guide ---------- */
-function helpView(){return `<h2>Help &amp; plain-English guide</h2>
- <p class="mut">Everything you need, no trade degree required. ExportDoc Copilot works for shipments between any countries, in any currency.</p>
- ${installCard()}
- <div class="card"><h3 style="margin-top:0">The 3 documents, in one line each</h3>
- <table><tr><th>Document</th><th>What it says</th><th>Who issues it</th></tr>
- <tr><td><b>Commercial invoice</b></td><td>What you sold, to whom, quantity, price and total value.</td><td>You (the exporter/seller)</td></tr>
- <tr><td><b>Packing list</b></td><td>What is physically in each carton, carton count, net &amp; gross weights.</td><td>You (the exporter/seller)</td></tr>
- <tr><td><b>Bill of lading (BL)</b></td><td>What the carrier received and will transport, route and ports. (Air freight: air waybill, AWB.)</td><td>The shipping line / airline / forwarder</td></tr></table>
- <p class="mut">Customs, banks and carriers compare these three. If they disagree — even one letter in the buyer name — you can get queries, delays, extra charges, or payment problems under a letter of credit.</p></div>
- <div class="card"><h3 style="margin-top:0">How to run a check</h3><ol>
- <li>Tap <b>New check</b>. First time? Try the sample with mistakes to see how results look.</li>
- <li>Fill each document exactly as printed. Use <b>Copy shared details</b> to avoid retyping, then change only what is genuinely different.</li>
- <li>Short on time? Paste labelled lines (<code>Buyer name: …</code>) or upload a .json/.txt file per document.</li>
- <li>On <b>Review &amp; result</b>, press <b>Run the check</b>. Fix every 🔴 <b>Must fix</b> item; glance at 🟠 <b>Please check</b> items.</li>
- <li>Download / copy / share / print the report for your broker, CHA or buyer, fix the real documents, then re-check.</li></ol></div>
- <div class="card"><h3 style="margin-top:0">What we check</h3><div class="grid">
- <div><b>People &amp; references</b><p class="mut">Buyer name/address/country, exporter vs shipper, notify party, invoice number cited everywhere, marks &amp; numbers. Legal suffixes like “Pvt. Ltd.” vs “Private Limited” and “B.V.” vs “BV” are treated as the same.</p></div>
- <div><b>Goods</b><p class="mut">HS code on all 3 documents (6403.99 = 640399; a different heading is a must-fix), and whether the goods description wording is consistent.</p></div>
- <div><b>Quantity &amp; weight</b><p class="mut">Cartons, total quantity + unit, packing-list line items adding up, net/gross kg within a small tolerance, gross ≥ net.</p></div>
- <div><b>Money &amp; route</b><p class="mut">Currency consistency, line arithmetic (qty × unit price), declared value vs invoice, country of origin, ports, Incoterm, BL date not before invoice date.</p></div></div>
- <p class="mut"><b>Score:</b> 100 minus 15 per must-fix and 5 per please-check item. It is a helper for prioritising fixes, not an official grade.</p></div>
- <div class="card"><h3 style="margin-top:0">Glossary</h3><table>
- <tr><td><b>HS code</b></td><td>Harmonized System code classifying your goods worldwide. Duty and restrictions depend on it — classify carefully.</td></tr>
- <tr><td><b>Consignee</b></td><td>The buyer/receiver named to take delivery.</td></tr>
- <tr><td><b>Notify party</b></td><td>Who the carrier informs when goods arrive (often the buyer or their agent).</td></tr>
- <tr><td><b>Incoterm</b></td><td>Trade term (FOB, CIF, DDP…) saying who pays for transport/insurance and where risk passes. Always with a place, e.g. “FOB Chennai”.</td></tr>
- <tr><td><b>Net / gross weight</b></td><td>Net = goods only. Gross = goods + packaging. Gross is always ≥ net.</td></tr>
- <tr><td><b>Marks &amp; numbers</b></td><td>Identifying marks printed on cartons, quoted on packing list and BL.</td></tr>
- <tr><td><b>CHA / customs broker</b></td><td>Licensed professional who files customs entries for you. This app helps you hand them cleaner documents.</td></tr></table></div>
- <div class="card"><h3 style="margin-top:0">Questions</h3>
- <details><summary>Does this file anything with customs?</summary><p class="mut">No — never. It is a shadow prototype / pre-check helper, not a customs authority, and it is not connected to ICEGATE or any customs, carrier or bank system. It submits nothing anywhere.</p></details>
- <details><summary>Where does my data go?</summary><p class="mut">Entries, history and templates are stored only in this browser/device. When online, the check itself is computed by the server and returned; nothing is saved server-side. Offline, the same checker runs on your device. Clear history any time from the History tab.</p></details>
- <details><summary>Can it read PDFs or photos of documents?</summary><p class="mut">Not yet. Type, paste labelled text, or upload .json/.txt. PDF/photo (OCR) reading is the natural next step.</p></details>
- <details><summary>My documents use a different currency / country / port — is that OK?</summary><p class="mut">Yes. Type any country, currency (USD, EUR, INR, AED…), port and Incoterm. The checks compare your documents against each other, not against one country's rules.</p></details>
- <details><summary>It says “must fix” but my broker says it is fine?</summary><p class="mut">Trust your licensed broker for the real filing — tolerances here are sensible defaults, not regulatory thresholds. Use the report as a conversation starter: “the checker flagged X, are we OK?”</p></details></div>`;}
-function bindHelp(){bindInstall();}
-
-/* ---------- Install (PWA) ---------- */
-let deferredPrompt=null;
-const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
-function installInstructions(){return isIOS()
- ?`<p><b>On iPhone / iPad (Safari):</b></p><ol><li>Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — ExportDoc appears like a normal app and works offline.</li></ol><p class="mut">Note: install works from Safari on iOS; other iOS browsers may not offer it.</p>`
- :`<p><b>On Android (Chrome):</b> tap <b>Install app</b> here, or Chrome menu (⋮) → <b>Install app / Add to Home screen</b>.</p>
- <p><b>On computer (Chrome/Edge):</b> click the install icon in the address bar, or menu → <b>Install ExportDoc Copilot</b>.</p>
- <p class="mut">No app store, no account, nothing to pay. The installed app opens full-screen and works offline.</p>`;}
-function bindInstall(){$$(".installBtn").forEach(b=>{b.hidden=isStandalone();b.onclick=async()=>{
-  if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice.catch(()=>null);deferredPrompt=null;
-   if(c&&c.outcome==="accepted")alertBox("✓ Installing… ExportDoc Copilot will appear on your home screen / desktop.");}
-  else{$("#installBody").innerHTML=installInstructions();$("#installDlg").showModal();}};});
- const h=$("#installHelp");if(h)h.onclick=()=>{$("#installBody").innerHTML=installInstructions();$("#installDlg").showModal();};}
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;bindInstall();});
-window.addEventListener("appinstalled",()=>{deferredPrompt=null;alertBox("✓ Installed! Open ExportDoc Copilot from your home screen — it works offline too.");render();});
-$("#installClose").onclick=()=>$("#installDlg").close();
-
-/* ---------- Router / shell ---------- */
-const VIEWS={home:[homeView,bindHome],new:[newView,bindNew],history:[historyView,bindHistory],templates:[templatesView,bindTemplates],help:[helpView,bindHelp]};
-function render(){const[html,bind]=VIEWS[view]||VIEWS.home;$("#view").innerHTML=html();
- $$("#appnav a").forEach(a=>{if(a.dataset.view===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
- bind();bindInstall();}
-function route(){const m=location.hash.match(/^#\/(home|new|history|templates|help)/);view=m?m[1]:"home";alertBox("");render();}
-window.addEventListener("hashchange",route);
-$$("#appnav a").forEach(a=>a.addEventListener("click",()=>{if(view==="new")collect();}));
-
-/* ---------- Auth stub (local profile only) ---------- */
-function renderAuth(){let p=null;try{p=JSON.parse(localStorage.getItem("exportdoc.profile")||"null");}catch(e){}
- $("#authBtn").textContent=p?.name?("👤 "+p.name):"Sign in";$("#authOut").hidden=!p;
- if(p){$("#authName").value=p.name||"";$("#authEmail").value=p.email||"";}}
-$("#authBtn").onclick=()=>{renderAuth();$("#authDlg").showModal();};
-$("#authClose").onclick=()=>$("#authDlg").close();
-$("#authSave").onclick=()=>{localStorage.setItem("exportdoc.profile",JSON.stringify({name:$("#authName").value.trim(),email:$("#authEmail").value.trim(),stub:true}));
- renderAuth();$("#authDlg").close();alertBox("✓ Local profile saved on this device. Real accounts (with secure sign-in) come later — no password was asked for or stored.");};
-$("#authOut").onclick=()=>{localStorage.removeItem("exportdoc.profile");renderAuth();$("#authDlg").close();};
-
-/* ---------- Online/offline + service worker ---------- */
-function netState(){$("#netbar").classList.toggle("show",!navigator.onLine);}
-window.addEventListener("online",()=>{netState();alertBox("✓ Back online.");});
-window.addEventListener("offline",netState);netState();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{
- navigator.serviceWorker.register("/sw.js").then(reg=>{
-  reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;
-   w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)
-    alertBox("✓ A newer version of ExportDoc Copilot is ready — close and reopen the app to use it.");});});
- }).catch(()=>{});});}
-fetch("/api/health").then(r=>r.json()).then(h=>{$("#ver").textContent="v"+h.version+" · "+h.mode+(h.pwa?" · installable PWA":"");})
- .catch(()=>{$("#ver").textContent="v0.3.0 · shadow-only · offline mode";});
-renderAuth();route();
-</script></body></html>
+<script type="module" src="/assets/pages/home.js"></script>
+</body></html>

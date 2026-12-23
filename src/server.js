@@ -1,29 +1,50 @@
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { checkDocuments } from "./checker.js";
 
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, "..", "public");
 
-// Static PWA assets served by this server (also present in public/ for Vercel).
+// Multi-page app: every module is its own route + its own view file in
+// public/views/ (mirrored by rewrites in vercel.json for static hosting).
+// Shared shell/styles/code: public/assets/app.css + app.js, per-page modules
+// in public/assets/pages/. Shadow-only checker: files nothing anywhere.
+export const PAGES = {
+  "/": "index.html",
+  "/dashboard": "views/dashboard.html",
+  "/check": "views/check.html",
+  "/check/invoice": "views/check-invoice.html",
+  "/check/packing-list": "views/check-packing-list.html",
+  "/check/bill-of-lading": "views/check-bill-of-lading.html",
+  "/check/result": "views/check-result.html",
+  "/history": "views/history.html",
+  "/templates": "views/templates.html",
+  "/guide": "views/guide.html",
+  "/settings": "views/settings.html",
+  "/help": "views/help.html",
+  "/offline": "views/offline.html",
+};
+const REDIRECTS = { "/index.html": "/", "/home": "/", "/new": "/check", "/new-check": "/check" };
+// Static assets (also present in public/ for Vercel's static hosting).
 const STATIC = {
-  "/": ["index.html", "text/html; charset=utf-8", "no-cache"],
-  "/index.html": ["index.html", "text/html; charset=utf-8", "no-cache"],
-  "/offline.html": ["offline.html", "text/html; charset=utf-8", "no-cache"],
   "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json; charset=utf-8", "no-cache"],
   "/sw.js": ["sw.js", "text/javascript; charset=utf-8", "no-cache"],
   // Byte-identical copy of src/checker.js (test-enforced) so the installed PWA
   // can run checks on-device offline; Vercel serves public/ statically.
   "/checker.js": ["checker.js", "text/javascript; charset=utf-8", "no-cache"],
+  "/assets/app.css": ["assets/app.css", "text/css; charset=utf-8", "no-cache"],
+  "/assets/app.js": ["assets/app.js", "text/javascript; charset=utf-8", "no-cache"],
+  "/assets/doc-page.js": ["assets/doc-page.js", "text/javascript; charset=utf-8", "no-cache"],
   "/icons/icon-192.png": ["icons/icon-192.png", "image/png", "public, max-age=604800"],
   "/icons/icon-512.png": ["icons/icon-512.png", "image/png", "public, max-age=604800"],
   "/icons/icon-maskable-512.png": ["icons/icon-maskable-512.png", "image/png", "public, max-age=604800"],
   "/icons/apple-touch-icon.png": ["icons/apple-touch-icon.png", "image/png", "public, max-age=604800"],
   "/icons/favicon-32.png": ["icons/favicon-32.png", "image/png", "public, max-age=604800"],
 };
+const PAGE_MODULE = /^\/assets\/pages\/[a-z-]+\.js$/;
 
 const json = (res, c, b) => {
   res.writeHead(c, { "content-type": "application/json; charset=utf-8", "x-content-type-options": "nosniff" });
@@ -34,22 +55,30 @@ const body = (req) => new Promise((resolve, reject) => {
   req.on("data", (d) => { s += d; if (s.length > 1e6) reject(new Error("body too large")); });
   req.on("end", () => { try { resolve(s ? JSON.parse(s) : {}); } catch { reject(new Error("invalid JSON")); } });
 });
+function serveFile(req, res, file, type, cache, status = 200) {
+  const data = readFileSync(join(pub, file));
+  res.writeHead(status, {
+    "content-type": type, "cache-control": cache,
+    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
+    ...(file === "sw.js" ? { "service-worker-allowed": "/" } : {}),
+  });
+  return res.end(req.method === "HEAD" ? undefined : data);
+}
 
 export function createApp() {
   return createServer(async (req, res) => {
     try {
-      const url = new URL(req.url, "http://localhost"), p = url.pathname;
-      if ((req.method === "GET" || req.method === "HEAD") && STATIC[p]) {
-        const [file, type, cache] = STATIC[p];
-        const data = readFileSync(join(pub, file));
-        res.writeHead(200, {
-          "content-type": type, "cache-control": cache,
-          "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-          ...(p === "/sw.js" ? { "service-worker-allowed": "/" } : {}),
-        });
-        return res.end(req.method === "HEAD" ? undefined : data);
+      const url = new URL(req.url, "http://localhost");
+      let p = url.pathname;
+      if (p.length > 1) p = p.replace(/\/+$/, ""); // /dashboard/ -> /dashboard
+      if (req.method === "GET" || req.method === "HEAD") {
+        if (REDIRECTS[p]) { res.writeHead(302, { location: REDIRECTS[p] }); return res.end(); }
+        if (PAGES[p]) return serveFile(req, res, PAGES[p], "text/html; charset=utf-8", "no-cache");
+        if (STATIC[p]) { const [file, type, cache] = STATIC[p]; return serveFile(req, res, file, type, cache); }
+        if (PAGE_MODULE.test(p) && existsSync(join(pub, p.slice(1))))
+          return serveFile(req, res, p.slice(1), "text/javascript; charset=utf-8", "no-cache");
       }
-      if (p === "/api/health") return json(res, 200, { ok: true, service: "exportdoc-copilot", version: VERSION, mode: "shadow-only", pwa: true });
+      if (p === "/api/health") return json(res, 200, { ok: true, service: "exportdoc-copilot", version: VERSION, mode: "shadow-only", pwa: true, multipage: true, routes: Object.keys(PAGES) });
       if (p === "/api/auth/me") return json(res, 200, { authenticated: false, mode: "stub", message: "Accounts coming soon. Checks work without sign-in; history is local to your browser." });
       if (p === "/api/check" && req.method === "POST") {
         const b = await body(req);
@@ -62,6 +91,8 @@ export function createApp() {
           mismatch: { invoice: load("invoice.json"), packingList: load("packing-list.mismatch.json"), billOfLading: load("bill-of-lading.mismatch.json") },
         });
       }
+      if ((req.method === "GET" || req.method === "HEAD") && !p.startsWith("/api/"))
+        return serveFile(req, res, "views/404.html", "text/html; charset=utf-8", "no-cache", 404);
       return json(res, 404, { error: "not found" });
     } catch (e) { return json(res, 400, { error: e.message }); }
   });

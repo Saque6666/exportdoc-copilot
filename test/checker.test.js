@@ -13,7 +13,7 @@ const packing = () => load("samples/packing-list.json");
 const bl = () => load("samples/bill-of-lading.json");
 const fields = (r, sev) => r.issues.filter((i) => !sev || i.severity === sev).map((i) => i.field);
 
-test("matching synthetic Ambur leather set passes with score 100", () => {
+test("matching synthetic international leather set passes with score 100", () => {
   const r = checkDocuments(invoice(), packing(), bl());
   assert.equal(r.ok, true, JSON.stringify(r.issues, null, 2));
   assert.equal(r.summary.errors, 0);
@@ -21,7 +21,7 @@ test("matching synthetic Ambur leather set passes with score 100", () => {
 });
 
 test("normalization: punctuation / legal suffixes / HS dots are not mismatches", () => {
-  assert.equal(normalizeText("Ambur Leather Exports Pvt. Ltd."), normalizeText("AMBUR leather exports private limited"));
+  assert.equal(normalizeText("Northgate Trading Ltd."), normalizeText("NORTHGATE trading limited"));
   assert.equal(normalizeText("Rotterdam Footwear B.V."), normalizeText("Rotterdam Footwear BV"));
   assert.equal(normalizeHsCode("6403.99"), "640399");
   assert.equal(isValidHsCode("6403.99"), true);

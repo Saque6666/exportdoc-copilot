@@ -1,1 +1,51 @@
-{"_note":"SYNTHETIC sample for shadow-prototype demo only. Fictitious exporter, buyer, values and references. Not a real shipment.","_synthetic":true,"consignee":{"address":"Keileweg 1, 3029 BS Rotterdam, Netherlands (SYNTHETIC)","country":"Netherlands","name":"Rotterdam Footwear BV (SYNTHETIC)"},"countryOfOrigin":"India","currency":"USD","description":"Men's leather shoes with rubber soles","documentType":"commercial_invoice","exporter":{"address":"Industrial Estate Road, Ambur, Tamil Nadu 635802, India (SYNTHETIC)","country":"India","name":"Ambur Leather Exports Pvt. Ltd. (SYNTHETIC)"},"grossWeightKg":1080,"hsCode":"6403.99","incoterm":"FOB Chennai","invoiceDate":"2026-12-20","invoiceNumber":"SYN-INV-2026-001","items":[{"description":"Men's leather shoes with rubber soles, black","hsCode":"6403.99","quantity":720,"sku":"SYN-SHOE-BLK-42","totalPrice":13320,"unitPrice":18.5},{"description":"Men's leather shoes with rubber soles, brown","hsCode":"6403.99","quantity":480,"sku":"SYN-SHOE-BRN-43","totalPrice":8880,"unitPrice":18.5}],"netWeightKg":960,"notifyParty":{"name":"Rotterdam Footwear BV (SYNTHETIC)"},"portOfDischarge":"Rotterdam, Netherlands","portOfLoading":"Chennai, India","quantityUnit":"pairs","totalCartons":100,"totalQuantity":1200,"totalValue":22200}
+{
+  "_note": "SYNTHETIC sample for shadow-prototype demo only. Fictitious exporter, buyer, values and references. Not a real shipment.",
+  "_synthetic": true,
+  "consignee": {
+    "address": "Keileweg 1, 3029 BS Rotterdam, Netherlands (SYNTHETIC)",
+    "country": "Netherlands",
+    "name": "Rotterdam Footwear BV (SYNTHETIC)"
+  },
+  "countryOfOrigin": "Vietnam",
+  "currency": "USD",
+  "description": "Men's leather shoes with rubber soles",
+  "documentType": "commercial_invoice",
+  "exporter": {
+    "address": "12 Harbor Way, Singapore 049315 (SYNTHETIC)",
+    "country": "Singapore",
+    "name": "Northgate Trading Ltd. (SYNTHETIC)"
+  },
+  "grossWeightKg": 1080,
+  "hsCode": "6403.99",
+  "incoterm": "FOB Singapore",
+  "invoiceDate": "2026-12-20",
+  "invoiceNumber": "SYN-INV-2026-001",
+  "items": [
+    {
+      "description": "Men's leather shoes with rubber soles, black",
+      "hsCode": "6403.99",
+      "quantity": 720,
+      "sku": "SYN-SHOE-BLK-42",
+      "totalPrice": 13320,
+      "unitPrice": 18.5
+    },
+    {
+      "description": "Men's leather shoes with rubber soles, brown",
+      "hsCode": "6403.99",
+      "quantity": 480,
+      "sku": "SYN-SHOE-BRN-43",
+      "totalPrice": 8880,
+      "unitPrice": 18.5
+    }
+  ],
+  "netWeightKg": 960,
+  "notifyParty": {
+    "name": "Rotterdam Footwear BV (SYNTHETIC)"
+  },
+  "portOfDischarge": "Rotterdam, Netherlands",
+  "portOfLoading": "Singapore",
+  "quantityUnit": "pairs",
+  "totalCartons": 100,
+  "totalQuantity": 1200,
+  "totalValue": 22200
+}

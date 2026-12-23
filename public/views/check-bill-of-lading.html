@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bill of lading — step 4 of 5 — ExportDoc Copilot</title>
+<meta name="description" content="Enter your bill of lading (or air waybill) details: shipper, consignee, cartons, gross weight, ports and marks.">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
+<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/">🏠 Home</a>
+<a href="/dashboard">📊 Dashboard</a>
+<h2>Document check</h2>
+<a href="/check">✓ New check</a>
+<a class="sub" href="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading" aria-current="page">🚢 Bill of lading</a>
+<a class="sub" href="/check/result">🏁 Review & result</a>
+<h2>Records</h2>
+<a href="/history">🕘 History</a>
+<a href="/templates">▦ Templates & samples</a>
+<h2>Learn</h2>
+<a href="/guide">📖 Guide & glossary</a>
+<a href="/help">? Help</a>
+<h2>App</h2>
+<a href="/settings">⚙️ Settings</a>
+<a href="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+<p class="crumb"><a href="/check">New check</a> › Bill of lading (BL)</p>
+<h1 class="page">Step 4 — Bill of lading (BL)</h1>
+<p class="lede">What the carrier says it received and will ship. Copy the values exactly as printed on the BL — or air waybill (AWB) for air freight.</p>
+<div id="progress"></div>
+<div id="sourceNote"></div>
+<section class="card">
+<div class="grid" id="fields"></div>
+<noscript><p class="errbox">This form needs JavaScript. Please enable it, or use the <a href="/guide">guide</a> to check your documents by hand.</p></noscript>
+<div id="itemsWrap" hidden>
+<h3>Line items <span class="mut">(optional, but recommended — we check they add up)</span></h3>
+<div id="items"></div>
+<button class="alt small" id="addItem" type="button">+ Add a line item</button>
+</div>
+<details><summary>Or paste / upload this document instead of typing</summary>
+<p class="mut">Paste plain lines like <code>Invoice number: INV-1</code> (one per line), or JSON for this document if your software exports it. We fill the form for you — check it before continuing. No JSON is required.</p>
+<div class="field"><label for="pasteBox">Paste bill of lading text</label><textarea id="pasteBox" placeholder="Invoice number: INV-2026-001&#10;Buyer name: …&#10;HS code: 6403.99"></textarea></div>
+<p class="row"><button class="alt small" id="pasteBtn" type="button">Fill form from paste</button>
+<label class="mut">or upload .json/.txt <input type="file" id="fileInput" accept=".json,.txt,application/json" style="width:auto"></label></p></details>
+<p class="row"><button class="ghost small" id="copyPrev" type="button">Copy shared details from the previous document</button>
+<button class="ghost small" id="clearDoc" type="button">Clear this document</button></p>
+<div class="card" style="background:var(--greenbg);margin-bottom:0"><h3 style="margin-top:0">💡 Tips for this document</h3><ul>
+<li>The shipper here should be the exporter on the invoice; the consignee should be the buyer.</li>
+<li>The carrier weighs the goods — if their gross weight differs from your packing list by more than a small tolerance, we flag it.</li>
+<li>Check the discharge port and marks &amp; numbers character by character.</li>
+<li>Leave the declared value blank if the BL does not show one.</li></ul></div>
+</section>
+<div class="navrow"><a class="btn ghost" id="backBtn" href="/check">← Back</a>
+<a class="btn" id="nextBtn" href="/check/result">Continue →</a></div>
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/bill-of-lading.js"></script>
+</body></html>

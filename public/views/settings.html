@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Settings — ExportDoc Copilot</title>
+<meta name="description" content="ExportDoc Copilot settings: default currency, Incoterm and unit, weight tolerance, local profile, and managing your on-device data.">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
+<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/">🏠 Home</a>
+<a href="/dashboard">📊 Dashboard</a>
+<h2>Document check</h2>
+<a href="/check">✓ New check</a>
+<a class="sub" href="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result">🏁 Review & result</a>
+<h2>Records</h2>
+<a href="/history">🕘 History</a>
+<a href="/templates">▦ Templates & samples</a>
+<h2>Learn</h2>
+<a href="/guide">📖 Guide & glossary</a>
+<a href="/help">? Help</a>
+<h2>App</h2>
+<a href="/settings" aria-current="page">⚙️ Settings</a>
+<a href="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+
+<p class="crumb"><a href="/dashboard">Dashboard</a> › Settings</p>
+<h1 class="page">⚙️ Settings</h1>
+<p class="lede">Defaults for new checks, how strict the weight check is, your local profile, and your data. Everything is stored only on this device.</p>
+<div class="card"><h3 style="margin-top:0">Defaults for new checks</h3>
+<p class="mut">Pre-filled when you start a blank check. You can always change them on the document pages.</p>
+<div class="grid">
+<div class="field"><label for="setCurrency">Default currency</label><input id="setCurrency" list="currencies" placeholder="USD"></div>
+<div class="field"><label for="setIncoterm">Default Incoterm</label><input id="setIncoterm" list="incoterms" placeholder="FOB"></div>
+<div class="field"><label for="setUnit">Default quantity unit</label><input id="setUnit" list="units" placeholder="pcs"></div>
+</div>
+<h3>Weight tolerance</h3>
+<p class="mut">Weights on different documents count as matching if they differ by no more than the larger of these two. Defaults (0.5 kg / 1%) suit most shipments; these are helper defaults, not regulatory thresholds.</p>
+<div class="grid">
+<div class="field"><label for="setTolKg">Tolerance (kg)</label><input id="setTolKg" type="number" inputmode="decimal" step="any" min="0"></div>
+<div class="field"><label for="setTolPct">Tolerance (%)</label><input id="setTolPct" type="number" inputmode="decimal" step="any" min="0"></div>
+</div>
+<p class="row" style="margin-top:14px"><button id="saveSettings" type="button">Save settings</button>
+<button class="ghost" id="resetSettings" type="button">Reset to defaults</button></p></div>
+<div class="card"><h3 style="margin-top:0">Local profile</h3>
+<p class="mut">Accounts are coming later. For now this only saves a name/email on this device so the app can greet you — no password, nothing sent anywhere.</p>
+<div class="grid">
+<div class="field"><label for="profName">Your name</label><input id="profName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field"><label for="profEmail">Work email</label><input id="profEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+</div>
+<p class="row" style="margin-top:14px"><button class="alt" id="saveProfile" type="button">Save local profile</button></p></div>
+<div class="card"><h3 style="margin-top:0">Your data on this device</h3>
+<p class="mut" id="dataCounts"></p>
+<p class="row"><button class="alt small" id="exportAll" type="button">⬇ Export all my data (.json)</button>
+<button class="ghost small" id="clearDraft" type="button">Clear current draft</button>
+<button class="ghost small" id="clearAll" type="button">Delete all local data</button></p>
+<p class="mut">History and templates also have their own export/delete controls on the <a href="/history">History</a> and <a href="/templates">Templates</a> pages.</p></div>
+<div id="installSlot"></div>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/settings.js"></script>
+</body></html>

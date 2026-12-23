@@ -1,1 +1,60 @@
-{}
+{
+  "rewrites": [
+    {
+      "source": "/dashboard",
+      "destination": "/views/dashboard.html"
+    },
+    {
+      "source": "/check",
+      "destination": "/views/check.html"
+    },
+    {
+      "source": "/check/invoice",
+      "destination": "/views/check-invoice.html"
+    },
+    {
+      "source": "/check/packing-list",
+      "destination": "/views/check-packing-list.html"
+    },
+    {
+      "source": "/check/bill-of-lading",
+      "destination": "/views/check-bill-of-lading.html"
+    },
+    {
+      "source": "/check/result",
+      "destination": "/views/check-result.html"
+    },
+    {
+      "source": "/history",
+      "destination": "/views/history.html"
+    },
+    {
+      "source": "/templates",
+      "destination": "/views/templates.html"
+    },
+    {
+      "source": "/guide",
+      "destination": "/views/guide.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/views/settings.html"
+    },
+    {
+      "source": "/help",
+      "destination": "/views/help.html"
+    },
+    {
+      "source": "/offline",
+      "destination": "/views/offline.html"
+    },
+    {
+      "source": "/home",
+      "destination": "/"
+    },
+    {
+      "source": "/new",
+      "destination": "/check"
+    }
+  ]
+}

@@ -1,1 +1,28 @@
-{"_note":"SYNTHETIC deliberately-mismatched BL: consignee, HS code, cartons, weight, declared value and discharge port disagree with the invoice.","_synthetic":true,"blDate":"2026-12-19","blNumber":"SYNBL2026001","consignee":{"address":"Keileweg 1, 3029 BS Rotterdam, Netherlands (SYNTHETIC)","country":"Netherlands","name":"Amsterdam Footwear BV (SYNTHETIC)"},"currency":"USD","description":"Leather handbags","documentType":"bill_of_lading","grossWeightKg":1120,"hsCode":"4202.21","invoiceNumber":"SYN-INV-2026-001","marksAndNumbers":"SYN/AMB/001-100","notifyParty":{"name":"Rotterdam Footwear BV (SYNTHETIC)"},"portOfDischarge":"Antwerp, Belgium","portOfLoading":"Chennai, India","shipper":{"name":"Ambur Leather Exports Pvt Ltd (SYNTHETIC)"},"totalCartons":98,"totalValue":23500}
+{
+  "_note": "SYNTHETIC deliberately-mismatched BL: consignee, HS code, cartons, weight, declared value and discharge port disagree with the invoice.",
+  "_synthetic": true,
+  "blDate": "2026-12-19",
+  "blNumber": "SYNBL2026001",
+  "consignee": {
+    "address": "Keileweg 1, 3029 BS Rotterdam, Netherlands (SYNTHETIC)",
+    "country": "Netherlands",
+    "name": "Amsterdam Footwear BV (SYNTHETIC)"
+  },
+  "currency": "USD",
+  "description": "Leather handbags",
+  "documentType": "bill_of_lading",
+  "grossWeightKg": 1120,
+  "hsCode": "4202.21",
+  "invoiceNumber": "SYN-INV-2026-001",
+  "marksAndNumbers": "SYN/NGT/001-100",
+  "notifyParty": {
+    "name": "Rotterdam Footwear BV (SYNTHETIC)"
+  },
+  "portOfDischarge": "Antwerp, Belgium",
+  "portOfLoading": "Singapore",
+  "shipper": {
+    "name": "Northgate Trading Ltd (SYNTHETIC)"
+  },
+  "totalCartons": 98,
+  "totalValue": 23500
+}

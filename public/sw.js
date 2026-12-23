@@ -1,10 +1,22 @@
-/* ExportDoc Copilot service worker — offline app shell.
-   Static shell: cache-first (versioned). API GET: network-first, cache fallback.
-   API POST /api/check is never cached; the page falls back to the on-device
-   checker (/checker.js, cached) when offline. Shadow prototype: files nothing. */
-const VERSION = "exportdoc-v0.3.0";
+/* ExportDoc Copilot service worker — offline multi-page app shell.
+   Every page route + shared/per-page assets are precached (versioned,
+   stale-while-revalidate). API GET: network-first, cache fallback.
+   API POST /api/check is never cached; the result page falls back to the
+   on-device checker (/checker.js, cached) when offline.
+   Shadow prototype: checks only, files nothing. */
+const VERSION = "exportdoc-v0.4.0";
 const SHELL = [
-  "/", "/index.html", "/offline.html", "/manifest.webmanifest", "/checker.js",
+  "/", "/dashboard", "/check", "/check/invoice", "/check/packing-list",
+  "/check/bill-of-lading", "/check/result", "/history", "/templates",
+  "/guide", "/settings", "/help", "/offline",
+  "/assets/app.css", "/assets/app.js", "/assets/doc-page.js",
+  "/assets/pages/home.js", "/assets/pages/dashboard.js", "/assets/pages/check.js",
+  "/assets/pages/invoice.js", "/assets/pages/packing-list.js",
+  "/assets/pages/bill-of-lading.js", "/assets/pages/result.js",
+  "/assets/pages/history.js", "/assets/pages/templates.js",
+  "/assets/pages/guide.js", "/assets/pages/settings.js",
+  "/assets/pages/help.js", "/assets/pages/offline.js",
+  "/manifest.webmanifest", "/checker.js",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png", "/icons/favicon-32.png",
 ];
@@ -23,7 +35,6 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== self.location.origin) return;
   if (e.request.method !== "GET") return; // never intercept/cache POST checks
   if (url.pathname.startsWith("/api/")) {
-    // Network-first for API reads (health, samples); cached copy when offline.
     e.respondWith(
       fetch(e.request)
         .then((res) => {
@@ -37,7 +48,6 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // App shell / static: cache-first, refresh in background, offline page for navigations.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
       const network = fetch(e.request)
@@ -45,7 +55,7 @@ self.addEventListener("fetch", (e) => {
           if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
           return res;
         })
-        .catch(() => cached || (e.request.mode === "navigate" ? caches.match("/offline.html") : undefined));
+        .catch(() => cached || (e.request.mode === "navigate" ? caches.match("/offline") : undefined));
       return cached || network;
     })
   );

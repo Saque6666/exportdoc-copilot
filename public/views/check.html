@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New check — start — ExportDoc Copilot</title>
+<meta name="description" content="Start a plain-English mismatch check of your commercial invoice, packing list and bill of lading. Samples, blank forms, paste or upload — no JSON required.">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
+<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/">🏠 Home</a>
+<a href="/dashboard">📊 Dashboard</a>
+<h2>Document check</h2>
+<a href="/check" aria-current="page">✓ New check</a>
+<a class="sub" href="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result">🏁 Review & result</a>
+<h2>Records</h2>
+<a href="/history">🕘 History</a>
+<a href="/templates">▦ Templates & samples</a>
+<h2>Learn</h2>
+<a href="/guide">📖 Guide & glossary</a>
+<a href="/help">? Help</a>
+<h2>App</h2>
+<a href="/settings">⚙️ Settings</a>
+<a href="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+
+<p class="crumb"><a href="/dashboard">Dashboard</a> › New check</p>
+<h1 class="page">✓ New check</h1>
+<p class="lede">Step 1 of 5 — how do you want to start? No JSON, no account, no filing. Type the details from your documents, or try a sample first. Everything stays on this device, and each document gets its own page so you always know where you are.</p>
+<div id="progress"></div>
+<section class="card">
+<div class="grid">
+<button class="choice" id="sampleOk" type="button"><b>▶ Try the clean sample</b><p>A fictitious international shipment (leather shoes, Singapore → Rotterdam) where all 3 documents agree. See a passing result.</p></button>
+<button class="choice" id="sampleBad" type="button"><b>▶ Try the sample with mistakes</b><p>The same shipment with planted mismatches — wrong buyer, HS code, cartons, weight and value. See exactly how fixes are explained.</p></button>
+<button class="choice" id="blankBtn" type="button"><b>✎ Start blank with my documents</b><p>Fill in simple labelled forms, one document per page. Takes about 2 minutes. Your <a href="/settings">default currency/Incoterm/unit</a> are pre-filled.</p></button>
+<span id="draftChoice"></span>
+<a class="choice" href="/templates"><b>▦ Use a template or starter</b><p>Repeat buyer? Start from a saved template or a product starter (footwear, textiles, electronics…).</p></a>
+</div>
+<details><summary>Advanced: paste or upload a full document set (JSON)</summary>
+<p class="mut">For broker/software users who already export JSON: <code>{"invoice":{…},"packingList":{…},"billOfLading":{…}}</code>. This is optional — the forms do the same job.</p>
+<div class="field"><label for="bulkPaste">Paste JSON here</label><textarea id="bulkPaste" placeholder='{"invoice": {...}, "packingList": {...}, "billOfLading": {...}}'></textarea></div>
+<p class="row"><button class="alt small" id="bulkLoad" type="button">Load pasted set</button>
+<label class="mut">or upload a .json file <input type="file" id="bulkFile" accept=".json,.txt,application/json" style="width:auto"></label></p></details>
+</section>
+<div class="card"><h3 style="margin-top:0">What happens next</h3>
+<ol>
+<li><a href="/check/invoice"><b>Invoice page</b></a> — what you sold, to whom, for how much.</li>
+<li><a href="/check/packing-list"><b>Packing list page</b></a> — what is in the cartons and what it weighs.</li>
+<li><a href="/check/bill-of-lading"><b>Bill of lading page</b></a> — what the carrier shipped.</li>
+<li><a href="/check/result"><b>Review &amp; result page</b></a> — score, must-fix items and how to fix each one. Download / share / print the report.</li>
+</ol>
+<p class="mut">You can jump between pages with the progress bar or the menu — your entries are kept as you move.</p></div>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check" aria-current="page"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/check.js"></script>
+</body></html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guide & glossary — ExportDoc Copilot</title>
+<meta name="description" content="Plain-English guide: what a commercial invoice, packing list and bill of lading are, what ExportDoc Copilot checks, glossary and FAQ.">
+<meta name="theme-color" content="#0b6e4f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ExportDoc">
+<link rel="stylesheet" href="/assets/app.css">
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<div id="netbar" role="status">📴 You are offline — the installed app still works: every page, your draft, history and on-device checks are available.</div>
+<header class="topbar"><div class="inner">
+<div class="row" style="gap:8px"><button id="menuBtn" class="alt small" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open menu">☰ Menu</button>
+<a class="brand" href="/"><img src="/icons/icon-192.png" alt="" width="44" height="44"><span><b>ExportDoc Copilot</b><span>Check export documents before customs does — anywhere in the world</span></span></a></div>
+<div class="row"><button class="alt small installBtn" type="button" hidden>⬇ Install app</button><button class="alt small" id="authBtn" type="button">Sign in</button></div>
+</div></header>
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="App modules">
+<h2>Overview</h2>
+<a href="/">🏠 Home</a>
+<a href="/dashboard">📊 Dashboard</a>
+<h2>Document check</h2>
+<a href="/check">✓ New check</a>
+<a class="sub" href="/check/invoice">🧾 Invoice</a>
+<a class="sub" href="/check/packing-list">📦 Packing list</a>
+<a class="sub" href="/check/bill-of-lading">🚢 Bill of lading</a>
+<a class="sub" href="/check/result">🏁 Review & result</a>
+<h2>Records</h2>
+<a href="/history">🕘 History</a>
+<a href="/templates">▦ Templates & samples</a>
+<h2>Learn</h2>
+<a href="/guide" aria-current="page">📖 Guide & glossary</a>
+<a href="/help">? Help</a>
+<h2>App</h2>
+<a href="/settings">⚙️ Settings</a>
+<a href="/offline">📴 Offline</a>
+</aside>
+<main id="main" tabindex="-1">
+<div id="alert" aria-live="polite"></div>
+
+<p class="crumb"><a href="/">Home</a> › Guide &amp; glossary</p>
+<h1 class="page">📖 Guide &amp; glossary</h1>
+<p class="lede">How export documents work, in plain English — no trade degree required. ExportDoc Copilot works for shipments between any countries, in any currency.</p>
+<div class="card"><h3 style="margin-top:0">The 3 documents, in one line each</h3>
+<table><tr><th>Document</th><th>What it says</th><th>Who issues it</th></tr>
+<tr><td><b>Commercial invoice</b></td><td>What you sold, to whom, quantity, price and total value.</td><td>You (the exporter/seller)</td></tr>
+<tr><td><b>Packing list</b></td><td>What is physically in each carton, carton count, net &amp; gross weights.</td><td>You (the exporter/seller)</td></tr>
+<tr><td><b>Bill of lading (BL)</b></td><td>What the carrier received and will transport, route and ports. (Air freight: air waybill, AWB.)</td><td>The shipping line / airline / forwarder</td></tr></table>
+<p class="mut">Customs, banks and carriers compare these three. If they disagree — even one letter in the buyer name — you can get queries, delays, extra charges, or payment problems under a letter of credit.</p></div>
+<div class="card"><h3 style="margin-top:0">How a check flows, page by page</h3><ol>
+<li><a href="/check"><b>New check</b></a> — pick a sample, a template, or start blank. First time? Try the sample with mistakes.</li>
+<li><a href="/check/invoice"><b>Invoice</b></a>, <a href="/check/packing-list"><b>Packing list</b></a>, <a href="/check/bill-of-lading"><b>Bill of lading</b></a> — one page per document. Use <b>Copy shared details</b> to avoid retyping, then change only what is genuinely different. Short on time? Paste labelled lines (<code>Buyer name: …</code>) or upload a .json/.txt file per document.</li>
+<li><a href="/check/result"><b>Review &amp; result</b></a> — press <b>Run the check</b>. Fix every 🔴 <b>Must fix</b> item; glance at 🟠 <b>Please check</b> items.</li>
+<li>Download / copy / share / print the report for your broker or buyer, fix the real documents, then re-check. Past results live in <a href="/history">History</a>.</li></ol></div>
+<div class="card"><h3 style="margin-top:0">What we check</h3><div class="grid">
+<div><b>People &amp; references</b><p class="mut">Buyer name/address/country, exporter vs shipper, notify party, invoice number cited everywhere, marks &amp; numbers. Legal suffixes like “Ltd.” vs “Limited” and “B.V.” vs “BV” are treated as the same.</p></div>
+<div><b>Goods</b><p class="mut">HS code on all 3 documents (6403.99 = 640399; a different heading is a must-fix), and whether the goods description wording is consistent.</p></div>
+<div><b>Quantity &amp; weight</b><p class="mut">Cartons, total quantity + unit, packing-list line items adding up, net/gross kg within a small tolerance (adjustable in <a href="/settings">Settings</a>), gross ≥ net.</p></div>
+<div><b>Money &amp; route</b><p class="mut">Currency consistency, line arithmetic (qty × unit price), declared value vs invoice, country of origin, ports, Incoterm, BL date not before invoice date.</p></div></div>
+<p class="mut"><b>Score:</b> 100 minus 15 per must-fix and 5 per please-check item. It is a helper for prioritising fixes, not an official grade.</p></div>
+<div class="card"><h3 style="margin-top:0">Glossary</h3><table>
+<tr><td><b>HS code</b></td><td>Harmonized System code classifying your goods worldwide. Duty and restrictions depend on it — classify carefully.</td></tr>
+<tr><td><b>Consignee</b></td><td>The buyer/receiver named to take delivery.</td></tr>
+<tr><td><b>Notify party</b></td><td>Who the carrier informs when goods arrive (often the buyer or their agent).</td></tr>
+<tr><td><b>Incoterm</b></td><td>Trade term (FOB, CIF, DDP…) saying who pays for transport/insurance and where risk passes. Always with a place, e.g. “FOB Singapore”.</td></tr>
+<tr><td><b>Net / gross weight</b></td><td>Net = goods only. Gross = goods + packaging. Gross is always ≥ net.</td></tr>
+<tr><td><b>Marks &amp; numbers</b></td><td>Identifying marks printed on cartons, quoted on packing list and BL.</td></tr>
+<tr><td><b>Customs broker</b></td><td>Licensed professional who files customs entries for you. This app helps you hand them cleaner documents.</td></tr></table></div>
+<div class="card"><h3 style="margin-top:0">Questions</h3>
+<details><summary>Does this file anything with customs?</summary><p class="mut">No — never. It is a shadow prototype / pre-check helper, not a customs authority, and it is not connected to any customs, carrier or bank system. It submits nothing anywhere.</p></details>
+<details><summary>Where does my data go?</summary><p class="mut">Entries, history, templates and settings are stored only in this browser/device. When online, the check itself is computed by the server and returned; nothing is saved server-side. Offline, the same checker runs on your device. Manage or delete everything on the <a href="/settings">Settings page</a>.</p></details>
+<details><summary>Can it read PDFs or photos of documents?</summary><p class="mut">Not yet. Type, paste labelled text, or upload .json/.txt. PDF/photo (OCR) reading is the natural next step.</p></details>
+<details><summary>My documents use a different currency / country / port — is that OK?</summary><p class="mut">Yes. Type any country, currency (USD, EUR, GBP, AED…), port and Incoterm. The checks compare your documents against each other, not against one country's rules.</p></details>
+<details><summary>It says “must fix” but my broker says it is fine?</summary><p class="mut">Trust your licensed broker for the real filing — tolerances here are sensible defaults, not regulatory thresholds. Use the report as a conversation starter: “the checker flagged X, are we OK?”</p></details></div>
+<p class="row"><a class="btn" href="/check">✓ Start a check</a><a class="btn alt" href="/help">? Help &amp; troubleshooting</a></p>
+
+<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+</main>
+</div>
+<footer class="site">ExportDoc Copilot · <span id="ver">v0.4.0 · shadow-only</span> · Free, no account needed · Samples are synthetic (fictitious shipment) · Works with any country, currency, port and Incoterm · <a href="/guide">Guide</a> · <a href="/help">Help</a> · <a href="/settings">Settings</a></footer>
+<nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide" aria-current="page"><span>📖</span>Guide</a></nav>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
+<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
+<div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+</dialog>
+<dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
+<div id="installBody"></div>
+<p class="row" style="margin-top:16px"><button class="ghost" id="installClose" type="button">Close</button></p>
+</dialog>
+<datalist id="currencies"><option>USD</option><option>EUR</option><option>GBP</option><option>AED</option><option>CNY</option><option>JPY</option><option>AUD</option><option>CAD</option><option>SGD</option><option>CHF</option><option>INR</option><option>ZAR</option></datalist>
+<datalist id="incoterms"><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option><option>CIP</option><option>CPT</option></datalist>
+<datalist id="units"><option>pcs</option><option>pairs</option><option>kg</option><option>sets</option><option>boxes</option><option>units</option><option>metres</option><option>litres</option></datalist>
+<script type="module" src="/assets/pages/guide.js"></script>
+</body></html>
