@@ -1,4 +1,4 @@
-# ExportDoc — shadow prototype
+# ExportDoc Copilot — installable PWA (shadow prototype)
 
 > **SHADOW ONLY — READ FIRST**
 > This is a **shadow prototype** for demonstration and design validation. It is
@@ -35,7 +35,7 @@ Output: `ok` (no errors), a 0–100 score (−15/error, −5/warning), and an
 ```bash
 cd ~/workspace/empire/logistics/exportdoc
 
-npm test            # node --test — 13 tests
+npm test            # node --test — 16 tests
 npm run demo        # matching synthetic set  -> PASS, exit 0
 npm run demo:mismatch   # deliberately broken set -> FAIL, exit 1
 
@@ -95,5 +95,36 @@ exportdoc/
   certificate-of-origin / LC clause checking.
 - Tolerances are demo defaults, not regulatory thresholds.
 
-## Web UI / Vercel
-`npm start` → http://127.0.0.1:8788. Guided 5-step wizard (Start → Invoice → Packing list → Bill of lading → Review & result): labelled forms (no JSON required), clean/mistake samples, per-document paste (JSON or `Label: value` lines) and .json/.txt upload, line-item rows, plain-English must-fix/please-check results with per-document values and fixes, downloadable/copyable/printable report, local dashboard + history + auto-saved draft (browser localStorage only), mobile layout, empty/error states, and an auth-ready stub (`GET /api/auth/me` → `{authenticated:false, mode:"stub"}`; sign-in dialog saves a local profile only, no password). API: `/api/health`, `/api/samples`, `POST /api/check`, `/api/auth/me`. Vercel: import this repo, framework preset Other/Node, no build command; `src/server.js` default-exports the server and `vercel.json` is `{}` (same pattern as RakshaVaani). Shadow-only disclaimer stays in UI.
+## Web app (PWA) / Vercel — v0.3.0
+Live: https://exportdoc-copilot.vercel.app · `npm start` → http://127.0.0.1:8788.
+
+Installable progressive web app (no app store, no account): `public/manifest.webmanifest`
+(standalone display, 192/512/maskable icons in `public/icons/`, shortcuts to New check /
+History / Help), `public/sw.js` service worker (versioned cache-first app shell,
+network-first `/api/*` GETs with cache fallback, POST checks never cached, old caches
+purged on activate), `public/offline.html` fallback, install prompt
+(`beforeinstallprompt`) plus iOS Safari "Share → Add to Home Screen" instructions,
+standalone detection, and an online/offline banner. Offline, checks run on-device via
+the same pure checker served at `/checker.js`; drafts/history/templates persist in
+browser local storage.
+
+App shell (hash routing, bottom nav on mobile): **Home** (hero, install card, dashboard,
+recent checks, how-it-works), **New check** (5-step wizard: Start → Invoice → Packing
+list → Bill of lading → Review & result; labelled forms — no JSON required — clean/mistake
+samples, per-document paste of JSON or `Label: value` lines, .json/.txt upload, line
+items, copy-shared-details, currency/Incoterm/unit suggestions, plain-English
+must-fix/please-check results with per-document values, score, how-to-fix, and
+download/copy/share/print report + JSON export), **History** (search, pass/must-fix
+filter, reopen/delete, export JSON, clear), **Templates/Samples** (synthetic samples,
+product starters, save/use/delete your own repeat-shipment templates), **Help/Guide**
+(document explainers, what-we-check, glossary, FAQ, install help). International
+framing: any country, currency, port and Incoterm; samples remain synthetic.
+Mobile/accessibility: 44px touch targets, skip link, aria-current nav/step, labelled
+fields, focus-visible rings, live regions, reduced-motion and print styles.
+Auth remains a stub (`GET /api/auth/me` → `{authenticated:false, mode:"stub"}`;
+sign-in dialog saves a local profile only, no password). API: `/api/health`
+(`{version:"0.3.0", pwa:true, mode:"shadow-only"}`), `/api/samples`, `POST /api/check`,
+`/api/auth/me`, plus static `/manifest.webmanifest`, `/sw.js`, `/offline.html`,
+`/icons/*`, `/checker.js`. Vercel: import this repo, framework preset Other/Node, no
+build command; `src/server.js` default-exports the server and `vercel.json` is `{}`.
+Shadow-only disclaimer ("not a customs authority") stays prominent in the UI.
