@@ -21,6 +21,10 @@ test("PWA manifest: installable shape, icons exist on disk", () => {
   for (const s of m.shortcuts) assert.ok(s.url.startsWith("/#/"), "shortcut url " + s.url);
 });
 
+test("PWA offline checker copy is byte-identical to src/checker.js", () => {
+  assert.equal(read("public/checker.js"), read("src/checker.js"));
+});
+
 test("PWA service worker: versioned shell cache, API network-first, POST untouched", () => {
   const sw = read("public/sw.js");
   assert.match(sw, /exportdoc-v0\.3\.0/);

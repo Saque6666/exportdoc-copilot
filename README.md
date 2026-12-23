@@ -35,7 +35,7 @@ Output: `ok` (no errors), a 0–100 score (−15/error, −5/warning), and an
 ```bash
 cd ~/workspace/empire/logistics/exportdoc
 
-npm test            # node --test — 16 tests
+npm test            # node --test — 17 tests
 npm run demo        # matching synthetic set  -> PASS, exit 0
 npm run demo:mismatch   # deliberately broken set -> FAIL, exit 1
 

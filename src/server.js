@@ -15,6 +15,9 @@ const STATIC = {
   "/offline.html": ["offline.html", "text/html; charset=utf-8", "no-cache"],
   "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json; charset=utf-8", "no-cache"],
   "/sw.js": ["sw.js", "text/javascript; charset=utf-8", "no-cache"],
+  // Byte-identical copy of src/checker.js (test-enforced) so the installed PWA
+  // can run checks on-device offline; Vercel serves public/ statically.
+  "/checker.js": ["checker.js", "text/javascript; charset=utf-8", "no-cache"],
   "/icons/icon-192.png": ["icons/icon-192.png", "image/png", "public, max-age=604800"],
   "/icons/icon-512.png": ["icons/icon-512.png", "image/png", "public, max-age=604800"],
   "/icons/icon-maskable-512.png": ["icons/icon-maskable-512.png", "image/png", "public, max-age=604800"],
@@ -45,12 +48,6 @@ export function createApp() {
           ...(p === "/sw.js" ? { "service-worker-allowed": "/" } : {}),
         });
         return res.end(req.method === "HEAD" ? undefined : data);
-      }
-      // Same pure checker the server uses, served so the installed PWA can
-      // run checks on-device when offline. No filing logic exists anywhere.
-      if (p === "/checker.js" && (req.method === "GET" || req.method === "HEAD")) {
-        res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" });
-        return res.end(req.method === "HEAD" ? undefined : readFileSync(join(here, "checker.js")));
       }
       if (p === "/api/health") return json(res, 200, { ok: true, service: "exportdoc-copilot", version: VERSION, mode: "shadow-only", pwa: true });
       if (p === "/api/auth/me") return json(res, 200, { authenticated: false, mode: "stub", message: "Accounts coming soon. Checks work without sign-in; history is local to your browser." });
