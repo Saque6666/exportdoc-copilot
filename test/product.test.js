@@ -11,8 +11,8 @@ test("product pages: privacy/terms/about/contact/profile/notifications serve hon
   await withServer(async (base) => {
     const expect = {
       "/privacy": ["Privacy policy", "on this device", "No tracking", "Delete all local data"],
-      "/terms": ["Terms of use", "Shadow-only", "not a customs authority", "no OCR", "Mohammed Saque N"],
-      "/about": ["About ExportDoc Copilot", "Mohammed Saque N", "Singapore", "Shadow-only"],
+      "/terms": ["Terms of use", "Shadow-only", "not a customs authority", "no OCR", "SAQUE"],
+      "/about": ["About ExportDoc Copilot", "SAQUE", "Singapore", "Shadow-only"],
       "/contact": ["Contact", "github.com/Saque6666/exportdoc-copilot", "Copy message"],
       "/profile": ["Profile", "Local profile only", "Take the tour", "profAvatar"],
       "/notifications": ["Notifications", "Mark all read", "generated on this device"],
@@ -35,10 +35,11 @@ test("brand + shell: logo, bell, avatar menu, footer copyright/legal on every pa
       const html = await (await fetch(base + route)).text();
       for (const m of ["/icons/logo.svg", 'id="bellBtn"', 'id="bellPanel"', 'id="authBtn"',
         'id="profilePanel"', "ExportDoc <em>Copilot</em>",
-        "© 2026 ExportDoc Copilot", "Mohammed Saque N",
+        "© 2026 ExportDoc Copilot", "SAQUE",
         'href="/privacy"', 'href="/terms"', 'href="/about"', 'href="/contact"',
         'href="/profile"', 'href="/notifications"', "not a customs authority"])
         assert.ok(html.includes(m), `${route} missing shell marker: ${m}`);
+      assert.doesNotMatch(html, /Mohammed Saque N|Founded by|Founder/, route);
     }
     const logo = await fetch(base + "/icons/logo.svg");
     assert.equal(logo.status, 200);
@@ -65,7 +66,7 @@ test("onboarding, toasts, confirms, notifications + theme live in shared app cod
     assert.ok(app.includes(m), "app.js missing " + m);
   assert.ok(!/(?<![\w.])(confirm|prompt)\(/.test(app),
     "no raw browser confirm/prompt in shared app code");
-  assert.equal(VERSION, "1.1.1");
+  assert.equal(VERSION, "1.1.2");
 });
 
 test("live check scoring: matching sample = 100, mismatch sample fails with fixes", async () => {
@@ -79,7 +80,7 @@ test("live check scoring: matching sample = 100, mismatch sample fails with fixe
     assert.equal(bad.ok, false); assert.ok(bad.score < 100);
     assert.ok(bad.issues.every((i) => i.suggestion), "every issue carries a how-to-fix");
     const health = await (await fetch(base + "/api/health")).json();
-    assert.equal(health.version, "1.1.1"); assert.equal(health.mode, "shadow-only");
+    assert.equal(health.version, "1.1.2"); assert.equal(health.mode, "shadow-only");
     for (const r of ["/privacy", "/terms", "/contact", "/profile", "/notifications", "/about"])
       assert.ok(health.routes.includes(r), "health routes missing " + r);
   });

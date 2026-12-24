@@ -119,7 +119,7 @@ A complete **multi-page product** — every module is its own route and view fil
 shared app header (logo/wordmark, install, 🔔 notifications bell with unread badge +
 panel, avatar/profile menu), grouped sidebar (Overview / Document check / Records /
 Learn / App), mobile bottom nav + drawer, and a full footer on every page (Product /
-Company / Legal columns, © 2026 ExportDoc Copilot · Built by Mohammed Saque N,
+Company / Legal columns, © 2026 ExportDoc Copilot · Built by SAQUE,
 shadow-only disclaimer). First-time visitors get a dismissible 3-step onboarding tour
 (try the sample / start a check / skip; stored locally, replayable from Help/Profile).
 Toasts, confirm/prompt dialogs (no browser popups), empty/loading/error states,
