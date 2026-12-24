@@ -1,8 +1,8 @@
-/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.1.0).
+/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.1.1).
    Wizard state lives in sessionStorage (survives page-to-page navigation in the
    same tab); history, templates, settings and profile live in localStorage.
    Shadow prototype: checks only, files nothing, not a customs authority. */
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -566,7 +566,7 @@ function renderProfilePanel() {
   const p = profile();
   panel.innerHTML = `<div class="menu-head"><div class="row" style="gap:12px"><span class="avatar" style="width:44px;height:44px;font-size:17px">${esc(initials(p?.name))}</span>
     <div><b>${esc(p?.name || "Guest")}</b><br><span class="mut">${esc(p?.email || "No account — everything works without one")}</span><br>
-    <span class="tag warn-tag">Local profile only</span></div></div></div>
+    <span class="tag warn-tag">Local profile only</span><br><span class="mut"><b>Founder:</b> Mohammed Saque N</span></div></div></div>
     <a href="${ROUTES.profile}">👤 Your profile</a>
     <a href="${ROUTES.notifications}">🔔 Notifications${unreadCount() ? ` (${unreadCount()} unread)` : ""}</a>
     <a href="${ROUTES.history}">🕘 History</a>

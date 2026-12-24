@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { checkDocuments } from "./checker.js";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, "..", "public");
 

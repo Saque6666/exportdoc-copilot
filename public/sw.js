@@ -7,7 +7,7 @@
    falls back to the
    on-device checker (/checker.js, cached) when offline.
    Shadow prototype: checks only, files nothing. */
-const VERSION = "exportdoc-v1.1.0";
+const VERSION = "exportdoc-v1.1.1";
 const SHELL = [
   "/", "/dashboard", "/check", "/check/invoice",
   "/check/packing-list", "/check/bill-of-lading", "/check/result", "/history",
