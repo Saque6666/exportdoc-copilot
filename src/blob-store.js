@@ -3,7 +3,7 @@
 // The store is provisioned in Vercel (store "exportdoc-copilot-data", private,
 // connected to this project) and the server functions authenticate with the
 // BLOB_READ_WRITE_TOKEN env var Vercel adds automatically. No npm SDK: the
-// raw Blob REST API (https://blob.vercel-storage.com, x-api-version: 10).
+// raw Blob REST API (https://blob.vercel-storage.com, x-api-version: 13).
 //
 // Interface (JSON documents, keyed by path):
 //   getJson(path) -> parsed JSON | null
@@ -11,6 +11,11 @@
 //   deleteJson(path) -> void
 //   listJson(prefix) -> [{ path, url }]  (paths starting with prefix)
 //   configured -> boolean
+//
+// Wire format (verified against @vercel/blob 3.0.1 source): the upload
+// access level travels as the `x-vercel-blob-access` header (NOT `access` —
+// sending `access` is silently ignored and the store defaults to public,
+// which a private store rejects with 400). API version 13.
 //
 // When the token is absent (local dev without `vercel env pull`, or a
 // deployment where the store was never connected) every operation throws
@@ -32,7 +37,7 @@ export function createBlobStore({ token, fetchImpl = globalThis.fetch } = {}) {
   const t = token ?? process.env.BLOB_READ_WRITE_TOKEN ?? "";
   const headers = () => {
     if (!t) throw new StorageNotConfiguredError();
-    return { authorization: `Bearer ${t}`, "x-api-version": "10" };
+    return { authorization: `Bearer ${t}`, "x-api-version": "13" };
   };
   const check = async (res, what) => {
     if (res.ok) return res;
@@ -64,7 +69,7 @@ export function createBlobStore({ token, fetchImpl = globalThis.fetch } = {}) {
         "x-content-type": "application/json",
         "x-add-random-suffix": "0",
         "x-allow-overwrite": "1",
-        access: "private",
+        "x-vercel-blob-access": "private",
       },
       body: JSON.stringify(value),
     });

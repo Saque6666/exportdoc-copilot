@@ -95,8 +95,8 @@ test("blob store: REST client speaks the real Blob API (mocked fetch)", async ()
   const put = calls.find((c) => c.method === "PUT");
   assert.ok(put, "put called");
   assert.equal(put.headers.authorization, "Bearer vercel_blob_rw_TEST");
-  assert.equal(put.headers["x-api-version"], "10");
-  assert.equal(put.headers.access, "private");
+  assert.equal(put.headers["x-api-version"], "13");
+  assert.equal(put.headers["x-vercel-blob-access"], "private");
   assert.equal(put.headers["x-allow-overwrite"], "1");
   assert.equal(put.headers["x-add-random-suffix"], "0");
   await store.deleteJson("users/u1/history.json");
