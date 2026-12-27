@@ -47,7 +47,7 @@ test("PWA over HTTP: manifest/sw/icons/checker/assets served, health reports pwa
   try {
     const health = await (await fetch(base + "/api/health")).json();
     assert.equal(health.version, VERSION); assert.equal(health.pwa, true);
-    assert.equal(health.mode, "shadow-only"); assert.equal(health.multipage, true);
+    assert.equal(health.mode, "live"); assert.equal(health.multipage, true);
     const man = await fetch(base + "/manifest.webmanifest");
     assert.match(man.headers.get("content-type"), /manifest\+json/);
     assert.equal((await man.json()).short_name, "ExportDoc");

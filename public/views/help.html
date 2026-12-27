@@ -76,13 +76,13 @@
 <details><summary>My draft disappeared</summary><p class="mut">Drafts auto-save on this device as you type and survive closing the tab. They do not sync between devices or browsers, and clearing browser site data deletes them. Saved results are in <a href="/history">History</a>; export them from <a href="/settings">Settings</a> if they matter.</p></details>
 <details><summary>Paste did not fill the form</summary><p class="mut">Use one labelled line per field, like <code>Buyer name: Rotterdam Footwear BV</code> or <code>HS code: 6403.99</code>. Labels must match the form's wording roughly (buyer/consignee, cartons/packages, gross weight…). PDF and photo reading are not supported yet.</p></details>
 <details><summary>It flags a weight difference I think is fine</summary><p class="mut">Weights pass within the larger of 0.5 kg or 1% by default. Adjust the tolerance on the <a href="/settings">Settings page</a> to match how your carrier rounds — but remember customs/bank tolerances are theirs, not ours.</p></details>
-<details><summary>Do I need an account?</summary><p class="mut">No. Everything works without sign-in. The sign-in button only saves a local profile name/email on this device; real accounts come later and no password is ever asked for here.</p></details>
-<details><summary>Is my data sent anywhere?</summary><p class="mut">History, templates, settings and drafts stay in this browser. When online, the three documents are sent to the server only to compute the check and are not stored; offline, the check runs entirely on your device. This is a shadow prototype — it files nothing and is not a customs authority.</p></details></div>
+<details><summary>Do I need an account?</summary><p class="mut">No. Everything works without sign-in. Creating an account (email + password) syncs your check history across devices; without one, history stays on this device only.</p></details>
+<details><summary>Is my data sent anywhere?</summary><p class="mut">Drafts, templates, settings and notifications stay in this browser. When online, the three documents are sent to the server only to compute the check and are not stored; a PDF you upload is sent only to extract its text, and photos are read by OCR in your browser, never uploaded. When you sign in, your check history syncs to your account on a private server store. Offline, the check runs entirely on your device. This is a pre-checker — it files nothing with customs and is not a customs authority.</p></details></div>
 <div class="card"><h3 style="margin-top:0">❓ Frequently asked questions</h3>
 <details><summary>What exactly does ExportDoc Copilot check?</summary><p class="mut">Buyer/exporter/shipper and notify-party names, invoice number, marks &amp; numbers, HS code, goods description, cartons, quantity + unit, net/gross weights, currency and value (including whether invoice lines add up), country of origin, ports, Incoterm and dates. Harmless formatting differences (“B.V.” vs “BV”, “6403.99” vs “640399”) are not flagged. Full list: <a href="/guide">Guide</a>.</p></details>
 <details><summary>What does the score mean?</summary><p class="mut">You start at 100. Each 🔴 must-fix item takes off 15, each 🟠 please-check item takes off 5. 100 with no must-fix items means the three documents agree with each other — it does <b>not</b> guarantee customs, bank or carrier acceptance. A human/broker must still review.</p></details>
-<details><summary>Can it read my PDF or a photo of the document?</summary><p class="mut">Not yet — there is no OCR. Type into the labelled forms, paste “Label: value” text, or upload a .json/.txt file. Samples show the exact shape.</p></details>
-<details><summary>Does it file anything with customs?</summary><p class="mut">No. Shadow-only: it never files or submits anything to any customs system, carrier or bank, and it is not a customs authority or legal/tax advice. See <a href="/terms">Terms</a>.</p></details>
+<details><summary>Can it read my PDF or a photo of the document?</summary><p class="mut">Yes. Upload a PDF and the app extracts its text (on the server when online, in your browser when offline); upload a photo and it reads it with on-device OCR. It fills the form for you — always check the filled values against the document, because reading is not perfect. Anything it could not read is listed as still missing.</p></details>
+<details><summary>Does it file anything with customs?</summary><p class="mut">No. It never files or submits anything to any customs system, carrier or bank, and it is not a customs authority or legal/tax advice. See <a href="/terms">Terms</a>.</p></details>
 <details><summary>Which countries, currencies and Incoterms work?</summary><p class="mut">Any. Type your own country, currency (USD, EUR, AED, SGD…), ports and Incoterm (EXW, FOB, CIF, DDP…). The sample shipment is a fictitious Singapore → Rotterdam set.</p></details>
 <details><summary>How do notifications work without an account?</summary><p class="mut">They are generated on your device when you run a check or save a template — nothing is pushed from a server. Manage them under the 🔔 bell, on the <a href="/notifications">Notifications page</a>, or in <a href="/settings">Settings</a>.</p></details>
 <details><summary>Can I use it in dark mode / on my phone?</summary><p class="mut">Yes. Appearance (system/light/dark) is in <a href="/settings">Settings</a>. On phones there is a bottom navigation bar, and you can install the app to your home screen for offline use.</p></details>
@@ -110,14 +110,14 @@
 <p class="mut">Every page works with keyboard only (Tab through fields and buttons, visible focus ring), screen-reader labels on all fields, 44px touch targets, and a bottom navigation bar on phones. The menu button (top-left) opens the full module list on small screens.</p>
 <p class="row"><a class="btn" href="/check">✓ Start a check</a><a class="btn alt" href="/guide">📖 Guide &amp; glossary</a><a class="btn ghost" href="/offline">📴 Offline help</a></p></div>
 
-<p class="warn"><b>Shadow prototype — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries, history and templates stay on this device — nothing is saved on a server.</p>
+<p class="warn"><b>Pre-checker — checks only, not a customs authority.</b> This tool never files or submits anything to any customs system, carrier or bank, and it is not customs, legal or tax advice. A qualified human / licensed customs broker must review real documents before any real submission. Your entries and templates stay on this device; your history syncs to your account only when you sign in.</p>
 </main>
 </div>
 <footer class="site"><div class="foot-inner">
 <div><div class="foot-brand"><img src="/icons/logo.svg" alt="" width="38" height="38"><b>ExportDoc <em>Copilot</em></b></div>
-<p class="mut">Plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers anywhere in the world. Free, no account needed, works offline.</p>
+<p class="mut">Plain-English mismatch checker for commercial invoice, packing list and bill of lading — for exporters, importers and brokers anywhere in the world. Free, works offline. Optional account syncs history.</p>
 <p><b>SAQUE</b></p>
-<p class="mut"><span class="tag warn-tag">Shadow-only</span> Checks only — files nothing, not a customs authority.</p></div>
+<p class="mut"><span class="tag">Live</span> Checks only — files nothing with customs, not a customs authority.</p></div>
 <div><h3>Product</h3><ul>
 <li><a href="/check">New document check</a></li><li><a href="/dashboard">Dashboard</a></li>
 <li><a href="/history">History</a></li><li><a href="/templates">Templates &amp; samples</a></li>
@@ -129,18 +129,20 @@
 <div><h3>Legal</h3><ul>
 <li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li>
 <li><a href="/privacy#your-data">Your data on this device</a></li>
-<li><a href="/terms#shadow">Shadow-only disclaimer</a></li></ul></div>
+<li><a href="/terms#shadow">Limits &amp; disclaimer</a></li></ul></div>
 </div>
 <div class="foot-legal"><span>© 2026 ExportDoc Copilot · SAQUE. All rights reserved.</span>
-<span id="ver">v1.1.2 · shadow-only · installable PWA</span>
-<span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device</span></div>
+<span id="ver">v1.2.0 · live · installable PWA</span>
+<span>Samples are synthetic · Works with any country, currency, port &amp; Incoterm · Your data stays on this device unless you sign in</span></div>
 </footer>
 <nav class="mobilenav" aria-label="App"><a href="/"><span>🏠</span>Home</a><a href="/check"><span>✓</span>Check</a><a href="/history"><span>🕘</span>History</a><a href="/templates"><span>▦</span>Templates</a><a href="/guide"><span>📖</span>Guide</a></nav>
-<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in</h2>
-<p class="mut"><b>Coming soon.</b> Accounts are not live yet, so there is no password to enter and nothing is sent anywhere. Save a local profile name/email below and the app will greet you; your checks already work fully without an account.</p>
+<dialog id="authDlg" aria-labelledby="authTitle"><h2 id="authTitle">Sign in / create account</h2>
+<p class="mut" id="authBody">Accounts are real: your email + a password (hashed on the server, never stored in plain text). Signing in syncs your check history across devices. Checks still work fully without an account.</p>
 <div class="field"><label for="authName">Your name</label><input id="authName" autocomplete="name" placeholder="e.g. Alex"></div>
 <div class="field" style="margin-top:10px"><label for="authEmail">Work email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@company.com"></div>
-<p class="row" style="margin-top:16px"><button id="authSave" type="button">Save local profile</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Remove profile</button></p>
+<div class="field" style="margin-top:10px"><label for="authPass">Password (8+ characters)</label><input id="authPass" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+<p class="row" style="margin-top:16px"><button id="authSave" type="button">Create account</button><button class="ghost" id="authClose" type="button">Close</button><button class="ghost" id="authOut" type="button" hidden>Sign out</button></p>
+<p class="row" id="authModeRow"><button class="ghost small" id="authModeToggle" type="button">Already have an account? Sign in</button></p>
 </dialog>
 <dialog id="installDlg" aria-labelledby="installTitle"><h2 id="installTitle">Install ExportDoc Copilot</h2>
 <div id="installBody"></div>

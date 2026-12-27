@@ -1,12 +1,16 @@
-# ExportDoc Copilot — device & install verification (v1.1.0)
+# ExportDoc Copilot — device & install verification (v1.1.0; v1.2.0 changes noted)
 
-Shadow-only checker: files nothing, not a customs authority, no OCR/PDF/photo
-reading. Plain-English wizard, no JSON required.
+Live pre-checker (v1.2.0): files nothing with customs, not a customs authority.
+Real PDF text extraction, in-browser photo OCR, real accounts + synced history.
+Plain-English wizard, no JSON required. (This document's layout verification was
+done on v1.1.0; v1.2.0 keeps the same pages/shell and adds the account + document
+-reading flows. No new live-browser visual check was possible from the agent that
+made v1.2.0 — that check still needs a human pass.)
 
 ## How this was verified
 
 Headless Chromium (Chrome for Testing, CDP device-metrics + touch emulation)
-against the local server, plus unit tests (`npm test`, 29 tests) and live
+against the local server, plus unit tests (`npm test`, 29 tests at the time; 45 in v1.2.0) and live
 checks after deploy. All 17 page routes were loaded at every width and
 measured for horizontal overflow, elements sticking past the right edge,
 header height, sidebar/bottom-nav visibility and small tap targets.

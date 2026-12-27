@@ -1,9 +1,26 @@
-import { $, $$, esc, DOCS, F, ROUTES, loadState, saveState, hasDraft, progressHtml, resultHtml, bindResultActions, runCheck, alertBox, initShell } from "../app.js";
+import { $, $$, esc, DOCS, F, ROUTES, loadState, saveState, hasDraft, progressHtml, resultHtml, bindResultActions, runCheck, alertBox, initShell, lrlinkSignal } from "../app.js";
 initShell();
 $("#progress").innerHTML = progressHtml(5);
 const state = loadState();
 const flash = sessionStorage.getItem("exportdoc.flash");
 if (flash) { sessionStorage.removeItem("exportdoc.flash"); alertBox(flash); }
+
+/* LRLink receivable signal: how much this document set can be trusted for
+   advancing a receivable. Server-computed; shown only when online. */
+async function renderLrlink() {
+  const panel = $("#lrlinkPanel"); if (!panel) return;
+  panel.innerHTML = "";
+  if (!state.result) return;
+  try {
+    const s = await lrlinkSignal(state);
+    if (!s) return;
+    const tone = s.receivableRisk === "low" ? "pass" : s.receivableRisk === "medium" ? "fail" : "fail";
+    const icon = s.receivableRisk === "low" ? "✓" : s.receivableRisk === "medium" ? "◐" : "✗";
+    panel.innerHTML = `<div class="card" style="background:var(--greenbg)"><h3 style="margin-top:0">🔗 Receivable consistency — LRLink signal</h3>
+      <p style="margin:6px 0"><b class="${tone}">${icon} ${s.documentConsistencyScore}/100 · ${s.receivableRisk.toUpperCase()} risk</b> — ${esc(s.signal)}</p>
+      <p class="mut" style="margin:0">What LRLink does with this: <b>${esc(s.recommendedAction.replaceAll("-", " "))}</b>. This is a document-consistency signal only — not a credit score and not a guarantee of payment. Contract: <a href="/api/lrlink/consistency">GET /api/lrlink/consistency</a>.</p></div>`;
+  } catch { /* offline: no panel, the check result above is complete on its own */ }
+}
 
 function render() {
   const rows = Object.keys(DOCS).map((doc) => {
@@ -21,6 +38,7 @@ function render() {
       : `<div class="empty"><span class="empty-ico">🧾</span><b>Nothing to check yet.</b><br>Enter your three documents first — or load a sample to see a result in 10 seconds.<br><br>
          <a class="btn" href="${ROUTES.check}">Start a check</a> <a class="btn alt" href="${ROUTES.templates}">Try a sample</a></div>`;
   if (state.result) bindResultActions(state);
+  renderLrlink();
 }
 async function doRun() {
   const btn = $("#runBtn"); btn.disabled = true;

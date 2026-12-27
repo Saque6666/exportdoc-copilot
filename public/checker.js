@@ -1,4 +1,4 @@
-// ExportDoc shadow prototype — customs document mismatch checker.
+// ExportDoc Copilot — customs document mismatch checker.
 // Zero dependencies. Pure functions: no I/O, no network, no filing.
 //
 // Compares a commercial invoice, packing list, and bill of lading (BL)
@@ -368,7 +368,7 @@ export function checkDocuments(invoice, packingList, billOfLading, options = {})
 }
 
 /** Human-readable report for the CLI. */
-export function formatReport(result, title = "ExportDoc mismatch check (SHADOW — not a filing)") {
+export function formatReport(result, title = "ExportDoc mismatch check (not a filing)") {
   const lines = [
     title,
     "=".repeat(title.length),
@@ -382,6 +382,6 @@ export function formatReport(result, title = "ExportDoc mismatch check (SHADOW �
     lines.push(`[${i.severity.toUpperCase()}] ${i.field}: ${i.message}`);
     lines.push(`        Fix: ${i.suggestion}`);
   }
-  lines.push("", "Shadow prototype only — synthetic/demo use. Not customs, legal, or tax advice.");
+  lines.push("", "Pre-checker only — not customs, legal, or tax advice. A human must review before any real submission.");
   return lines.join("\n");
 }

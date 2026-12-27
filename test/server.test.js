@@ -65,7 +65,9 @@ test("HTTP: health, samples, check mismatch + matching", async () => {
   await withServer(async (base) => {
     const health = await (await fetch(base + "/api/health")).json();
     assert.equal(health.ok, true); assert.equal(health.version, VERSION);
-    assert.equal(health.multipage, true); assert.deepEqual(health.routes.sort(), [...EXPECTED_ROUTES].sort());
+    assert.equal(health.multipage, true); assert.equal(health.mode, "live");
+    assert.equal(health.auth, "real"); assert.ok(["blob", "not-configured"].includes(health.storage));
+    assert.deepEqual(health.routes.sort(), [...EXPECTED_ROUTES].sort());
     const samples = await (await fetch(base + "/api/samples")).json();
     assert.ok(samples.matching.invoice && samples.mismatch.billOfLading);
     const post = (b) => fetch(base + "/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then((r) => r.json());
@@ -76,10 +78,51 @@ test("HTTP: health, samples, check mismatch + matching", async () => {
   });
 });
 
-test("UX: wizard-shaped payload passes, auth stub, bad JSON is 400", async () => {
+test("HTTP: extract PDF, LRLink consistency, history auth, signup storage state", async () => {
+  const { deflateSync } = await import("node:zlib");
+  await withServer(async (base) => {
+    // Real PDF upload -> extracted fields.
+    const stream = deflateSync(Buffer.from("BT /F1 12 Tf 72 720 Td (Invoice number: INV-2026-001) Tj ET\nBT /F1 11 Tf 72 700 Td (HS code: 6403.99) Tj ET", "latin1"));
+    const pdf = Buffer.concat([
+      Buffer.from(`%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >> endobj\n4 0 obj << /Length ${stream.length} /Filter /FlateDecode >> stream\n`, "latin1"),
+      stream, Buffer.from("\nendstream endobj\n", "latin1"),
+    ]);
+    const ex = await fetch(base + "/api/extract", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ fileName: "invoice.pdf", mimeType: "application/pdf", dataBase64: pdf.toString("base64"), doc: "invoice" }) }).then((r) => r.json());
+    assert.equal(ex.ok, true, JSON.stringify(ex));
+    assert.equal(ex.fields.invoiceNumber, "INV-2026-001");
+    assert.equal(ex.fields.hsCode, "6403.99");
+    // Image upload is honestly refused server-side (browser OCR instead).
+    const img = await fetch(base + "/api/extract", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ fileName: "scan.png", mimeType: "image/png", dataBase64: Buffer.from("x").toString("base64"), doc: "invoice" }) }).then((r) => r.json());
+    assert.equal(img.ok, false); assert.equal(img.reason, "image-needs-browser-ocr");
+    // LRLink: contract on GET, signal on POST (both shapes).
+    const contract = await (await fetch(base + "/api/lrlink/consistency")).json();
+    assert.equal(contract.contract.endpoint, "/api/lrlink/consistency");
+    const sig = await fetch(base + "/api/lrlink/consistency", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ invoiceNumber: "INV-1", documents: { invoice: load("invoice.json"), packingList: load("packing-list.json"), billOfLading: load("bill-of-lading.json") } }) }).then((r) => r.json());
+    assert.equal(sig.documentConsistencyScore, 100); assert.equal(sig.receivableRisk, "low");
+    const sigBad = await fetch(base + "/api/lrlink/consistency", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ checkResult: { ok: false, score: 40, summary: { errors: 4, warnings: 0 }, issues: [] } }) }).then((r) => r.json());
+    assert.equal(sigBad.receivableRisk, "high"); assert.equal(sigBad.recommendedAction, "do-not-advance");
+    // History needs a session; without one it is 401, not a fake empty list.
+    assert.equal((await fetch(base + "/api/history")).status, 401);
+    // Local dev has no Blob token, so signup must answer 503 honestly.
+    const su = await fetch(base + "/api/auth/signup", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "a@b.com", name: "A", password: "long-enough-1" }) });
+    assert.equal(su.status, 503);
+    assert.match((await su.json()).error, /not configured/i);
+    // New client assets are served.
+    assert.equal((await fetch(base + "/assets/doc-reader.js")).status, 200);
+    assert.equal((await fetch(base + "/assets/field-parse.js")).status, 200);
+    assert.equal((await fetch(base + "/field-parse.js")).status, 200);
+  });
+});
+
+test("UX: wizard-shaped payload passes, real auth endpoint, bad JSON is 400", async () => {
   await withServer(async (base) => {
     const auth = await (await fetch(base + "/api/auth/me")).json();
-    assert.equal(auth.authenticated, false); assert.equal(auth.mode, "stub");
+    assert.equal(auth.authenticated, false); assert.equal(auth.mode, "real");
     const doc = (extra) => ({ invoiceNumber: "INV-1", description: "Men's leather shoes", hsCode: "6403.99",
       consignee: { name: "Rotterdam Footwear BV", country: "Netherlands" }, totalCartons: 100, ...extra });
     const r = await (await fetch(base + "/api/check", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({

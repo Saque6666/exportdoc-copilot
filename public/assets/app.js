@@ -1,8 +1,12 @@
-/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.1.2).
+/* ExportDoc Copilot — shared app code for every page (multi-page app, v1.2.0).
    Wizard state lives in sessionStorage (survives page-to-page navigation in the
-   same tab); history, templates, settings and profile live in localStorage.
-   Shadow prototype: checks only, files nothing, not a customs authority. */
-export const VERSION = "1.1.2";
+   same tab); drafts, templates, settings and notifications live in localStorage.
+   v1.2.0 is live, not shadow-only: real PDF reading, real accounts (email +
+   password, server sessions) and history synced to a private Vercel Blob
+   store when signed in. Offline, checks still run fully on-device and
+   history stays local until you are back online.
+   Pre-checker only: files nothing with customs, not a customs authority. */
+export const VERSION = "1.2.0";
 export const $ = (s) => document.querySelector(s);
 export const $$ = (s) => [...document.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,6 +92,80 @@ export function saveState(state) {
 }
 export const hasDraft = (data) => Object.values(data.invoice).some((v) => v !== "" && v !== undefined);
 
+/* ---------- real accounts + synced history (v1.2.0) ---------- */
+// Accounts are real: email + password, scrypt-hashed server-side, session in
+// an HttpOnly cookie. History syncs to a private Vercel Blob store when
+// signed in; localStorage stays the offline cache and the fallback when
+// storage is not configured (the server then answers 503, honestly).
+let meCache = null, mePromise = null;
+export async function authMe(force) {
+  if (!force && meCache) return meCache;
+  if (!force && mePromise) return mePromise;
+  mePromise = fetch("/api/auth/me").then((r) => r.json()).catch(() => ({ authenticated: false }))
+    .then((j) => { meCache = j; mePromise = null; return j; });
+  return mePromise;
+}
+export function setMeCache(j) { meCache = j; mePromise = null; }
+async function authPost(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("server returned " + r.status));
+  return j;
+}
+export async function signUp({ name, email, password }) {
+  const j = await authPost("/api/auth/signup", { name, email, password });
+  setMeCache({ authenticated: true, user: j.user, mode: "real" });
+  await syncHistoryToServer().catch(() => {});
+  renderAuthChip(); return j;
+}
+export async function signIn({ email, password }) {
+  const j = await authPost("/api/auth/login", { email, password });
+  setMeCache({ authenticated: true, user: j.user, mode: "real" });
+  await syncHistoryFromServer().catch(() => {});
+  await syncHistoryToServer().catch(() => {});
+  renderAuthChip(); return j;
+}
+export async function signOut() {
+  try { await authPost("/api/auth/logout", {}); } catch { /* already out */ }
+  setMeCache({ authenticated: false, mode: "real" });
+  renderAuthChip();
+}
+export async function deleteAccount() {
+  const r = await fetch("/api/auth/account", { method: "DELETE" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("server returned " + r.status));
+  setMeCache({ authenticated: false, mode: "real" });
+  renderAuthChip(); return j;
+}
+/* Push local history entries to the server (deduped there by timestamp). */
+export async function syncHistoryToServer() {
+  const me = await authMe(); if (!me.authenticated) return { synced: false };
+  const entries = hist(); if (!entries.length) return { synced: true, saved: 0 };
+  const r = await fetch("/api/history", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ entries }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("server returned " + r.status));
+  return j;
+}
+/* Pull the server history and keep the local copy as its offline mirror. */
+export async function syncHistoryFromServer() {
+  const me = await authMe(); if (!me.authenticated) return null;
+  const r = await fetch("/api/history");
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ("server returned " + r.status));
+  if (Array.isArray(j.entries)) setHist(j.entries.slice(0, 50));
+  return j.entries;
+}
+/* LRLink consistency signal for one check result (server-computed; the
+   contract is documented in docs/LRLINK-CONSISTENCY-API.md). */
+export async function lrlinkSignal(state) {
+  if (!state.result) return null;
+  const r = await fetch("/api/lrlink/consistency", { method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ invoiceNumber: state.data.invoice.invoiceNumber || "", checkResult: state.result }) });
+  if (!r.ok) return null;
+  return await r.json().catch(() => null);
+}
+
 /* ---------- document <-> form conversion ---------- */
 export function fromDoc(doc, o) {
   o = o || {}; const f = {};
@@ -154,7 +232,9 @@ export function parsePaste(state, doc, text) {
 }
 export async function readFile(file) {
   if (!file) return "";
-  if (file.size > 1e6) throw new Error("That file is over 1 MB. Upload the JSON/text version of the document (PDF/photo reading is not supported yet).");
+  if (file.size > 4e6) throw new Error("That file is over 4 MB. Upload a smaller scan, or paste the document text instead.");
+  if (/\.pdf$/i.test(file.name) || /^image\//i.test(file.type))
+    throw new Error("PDFs and photos are read by the document reader, not as plain text — use the upload button on this page.");
   return await file.text();
 }
 export function download(name, text, type) {
@@ -181,7 +261,7 @@ export function progressHtml(current) { // current: 1..5
 export function statsHtml() {
   const h = hist();
   return `<div class="stats">
-  <div class="stat"><b>${h.length}</b><span>checks done (this device)</span></div>
+  <div class="stat"><b>${h.length}</b><span>checks done</span></div>
   <div class="stat"><b>${h.length ? Math.round(h.filter((x) => x.ok).length / h.length * 100) + "%" : "—"}</b><span>passed first time</span></div>
   <div class="stat"><b>${h.length ? Math.round(h.reduce((a, x) => a + x.score, 0) / h.length) : "—"}</b><span>average score / 100</span></div>
   <div class="stat"><b>${h.reduce((a, x) => a + (x.errors || 0), 0)}</b><span>“must fix” items found</span></div></div>`;
@@ -197,8 +277,13 @@ export function bindHistRows(onChange) {
     saveState({ data: x.data, result: x.result, source: "History" }); location.href = ROUTES.result;
   });
   $$("[data-del]").forEach((b) => b.onclick = async () => {
-    if (!await confirmDialog({ title: "Delete this check?", body: "This saved check will be removed from this device. This cannot be undone.", confirmLabel: "Delete check", danger: true })) return;
-    const a = hist(); a.splice(+b.dataset.del, 1); setHist(a); toast("✓ Check deleted."); if (onChange) onChange();
+    if (!await confirmDialog({ title: "Delete this check?", body: "This saved check will be removed — from this device, and from your account if you are signed in. This cannot be undone.", confirmLabel: "Delete check", danger: true })) return;
+    const a = hist(); const removed = a[+b.dataset.del]; a.splice(+b.dataset.del, 1); setHist(a);
+    if (removed) {
+      const me = await authMe().catch(() => ({ authenticated: false }));
+      if (me.authenticated) fetch(`/api/history?at=${removed.at}`, { method: "DELETE" }).catch(() => {});
+    }
+    toast("✓ Check deleted."); if (onChange) onChange();
   });
 }
 
@@ -245,12 +330,12 @@ export function resultHtml(r) {
   <button class="ghost small" id="printReport" type="button">Print / save PDF</button>
   <button class="ghost small" id="saveTemplate" type="button">Save as template</button>
   <a class="btn ghost small" href="${ROUTES.check}">Start a new check</a></p>
-  <p class="mut">Saved automatically to <a href="${ROUTES.history}">History</a> on this device. Shadow-only checker — not a customs authority, files nothing.</p>`;
+  <p class="mut">Saved automatically to <a href="${ROUTES.history}">History</a> — on this device, and synced to your account when signed in. Pre-checker — not a customs authority, files nothing with customs.</p>`;
 }
 export function reportText(state, r) {
-  return `ExportDoc Copilot — document mismatch report (shadow prototype, not a filing, not a customs authority)\nInvoice: ${state.data.invoice.invoiceNumber || "-"}  Buyer: ${state.data.invoice.consigneeName || "-"}\nResult: ${r.ok ? "PASS — no must-fix items" : "FAIL — must-fix items found"}  Score: ${r.score}/100  Must fix: ${r.summary.errors}  Please check: ${r.summary.warnings}\n\n` +
+  return `ExportDoc Copilot — document mismatch report (pre-checker, not a filing, not a customs authority)\nInvoice: ${state.data.invoice.invoiceNumber || "-"}  Buyer: ${state.data.invoice.consigneeName || "-"}\nResult: ${r.ok ? "PASS — no must-fix items" : "FAIL — must-fix items found"}  Score: ${r.score}/100  Must fix: ${r.summary.errors}  Please check: ${r.summary.warnings}\n\n` +
     (r.issues.length ? r.issues.map((i) => `[${i.severity === "error" ? "MUST FIX" : "PLEASE CHECK"}] ${FIELD_LABEL[i.field] || i.field}: ${plainMsg(i.message)}\n  How to fix: ${plainMsg(i.suggestion || "")}`).join("\n\n") : "No mismatches found.") +
-    `\n\nShadow prototype only — not customs/legal/tax advice. Human review required before any real submission.`;
+    `\n\nPre-checker only — not customs/legal/tax advice. Human review required before any real submission.`;
 }
 export function bindResultActions(state) {
   const r = state.result; if (!r) return;
@@ -281,10 +366,15 @@ export async function runCheck(state) {
   }
   saveState(state);
   const h = hist();
-  h.unshift({ at: Date.now(), ok: state.result.ok, score: state.result.score, errors: state.result.summary.errors, warnings: state.result.summary.warnings,
+  const entry = { at: Date.now(), ok: state.result.ok, score: state.result.score, errors: state.result.summary.errors, warnings: state.result.summary.warnings,
     invoiceNumber: state.data.invoice.invoiceNumber || "", consignee: state.data.invoice.consigneeName || "",
-    data: JSON.parse(JSON.stringify(state.data)), result: state.result });
+    data: JSON.parse(JSON.stringify(state.data)), result: state.result };
+  h.unshift(entry);
   setHist(h.slice(0, 50));
+  // Signed in? Sync this check to the server so it follows you to other
+  // devices. Best-effort: the local copy is already saved above, and a
+  // failed sync just means "on this device only" until you are back online.
+  authMe().then((me) => { if (me.authenticated) syncHistoryToServer().catch(() => {}); });
   markEngaged("check");
   if (settings().notifyChecks) notify(
     state.result.ok ? "✓ Check passed" : "🔴 Check needs fixes",
@@ -342,7 +432,7 @@ export function installCard() {
   return isStandalone() || installState().installed
     ? `<div class="card"><h3 style="margin-top:0">✓ App installed</h3><p class="mut">You are using the installed app. It works offline — drafts, history, templates and checks stay on this device. Every page (Dashboard, Check, History, Templates, Guide, Settings, Help) is available offline once visited.</p></div>`
     : `<div class="card"><h3 style="margin-top:0">📱 Install this app — free, 10 seconds</h3>
-     <p class="mut">Add ExportDoc Copilot to your home screen like a real app: full-screen, works offline (even checks run on-device), and your history is one tap away. No app store, no account.</p>
+     <p class="mut">Add ExportDoc Copilot to your home screen like a real app: full-screen, works offline (even checks run on-device), and your history is one tap away. No app store. Sign in to sync your history across devices.</p>
      <p class="row"><button class="installBtn" type="button">⬇ Install app</button><a class="btn ghost small" href="${ROUTES.help}#install">How to install on my phone/computer</a></p></div>`;
 }
 async function promptInstall() {
@@ -404,8 +494,8 @@ export function showInstallPopup(force, decision) {
     ${kind === "ios" ? `<p style="margin:14px 0 4px"><b>Add it to your home screen in 3 taps:</b></p>${iosSteps}`
       : `<ul><li><b>Works offline</b> — even document checks run on this device.</li>
          <li><b>One tap away</b> — full-screen, like a normal app.</li>
-         <li><b>Private</b> — drafts &amp; history stay on this device.</li></ul>`}
-    <p class="mut" style="margin:6px 0 0">Shadow-only checker: files nothing, not a customs authority.</p>
+         <li><b>Private</b> — drafts stay on this device; sign in to sync history across devices.</li></ul>`}
+    <p class="mut" style="margin:6px 0 0">Pre-checker: files nothing with customs, not a customs authority.</p>
     <div class="ip-actions">
       ${kind === "native" ? `<button class="grow" data-ip="install" type="button">⬇ Install app</button>` : ""}
       <button class="${kind === "native" ? "ghost" : "grow"}" data-ip="later" type="button">${kind === "native" ? "Not now" : "Got it"}</button>
@@ -523,7 +613,7 @@ export function showOnboarding() {
   const done = () => { try { localStorage.setItem("exportdoc.onboarded", "1"); } catch { /* ignore */ } };
   const d = dialogShell(`<p style="margin:0"><span class="pill light">Welcome 👋</span></p>
     <h2 style="margin:8px 0 4px">Check export documents before customs does</h2>
-    <p class="mut" style="margin:0">ExportDoc Copilot compares your invoice, packing list and bill of lading, and tells you in plain English what to fix. Free, no account, works offline. <b>Shadow-only:</b> it files nothing and is not a customs authority.</p>
+    <p class="mut" style="margin:0">ExportDoc Copilot compares your invoice, packing list and bill of lading, and tells you in plain English what to fix. Free, works offline, and it can read real PDFs and photos. Create an account to sync your history across devices. <b>Pre-checker:</b> it files nothing with customs and is not a customs authority.</p>
     <div class="onboard-steps">
       <div class="onboard-step"><span class="n">1</span><b>Enter 3 documents</b><p>Simple labelled forms — type, paste, or upload text. No JSON needed.</p></div>
       <div class="onboard-step"><span class="n">2</span><b>We cross-check</b><p>Names, HS code, cartons, weights, value, ports, dates — field by field.</p></div>
@@ -564,17 +654,23 @@ function renderBellPanel() {
 function renderProfilePanel() {
   const panel = $("#profilePanel"); if (!panel) return;
   const p = profile();
-  panel.innerHTML = `<div class="menu-head"><div class="row" style="gap:12px"><span class="avatar" style="width:44px;height:44px;font-size:17px">${esc(initials(p?.name))}</span>
-    <div><b>${esc(p?.name || "Guest")}</b><br><span class="mut">${esc(p?.email || "No account — everything works without one")}</span><br>
-    <span class="tag warn-tag">Local profile only</span><br><span class="mut"><b>SAQUE</b></span></div></div></div>
+  const me = meCache;
+  const name = me?.authenticated ? me.user.name : p?.name;
+  const email = me?.authenticated ? me.user.email : p?.email;
+  const tag = me?.authenticated
+    ? '<span class="tag" style="background:var(--greenbg);color:var(--green)">Signed in — history syncs</span>'
+    : '<span class="tag warn-tag">Not signed in</span>';
+  panel.innerHTML = `<div class="menu-head"><div class="row" style="gap:12px"><span class="avatar" style="width:44px;height:44px;font-size:17px">${esc(initials(name))}</span>
+    <div><b>${esc(name || "Guest")}</b><br><span class="mut">${esc(email || "No account — checks still work without one")}</span><br>
+    ${tag}<br><span class="mut"><b>SAQUE</b></span></div></div></div>
     <a href="${ROUTES.profile}">👤 Your profile</a>
     <a href="${ROUTES.notifications}">🔔 Notifications${unreadCount() ? ` (${unreadCount()} unread)` : ""}</a>
     <a href="${ROUTES.history}">🕘 History</a>
     <a href="${ROUTES.settings}">⚙️ Settings</a>
     <a href="${ROUTES.help}">? Help &amp; FAQ</a>
-    <button class="menu-item" id="menuAuth" type="button">${p ? "✏️ Edit local profile" : "Sign in (local profile)"}</button>
-    ${p ? '<button class="menu-item" id="menuAuthOut" type="button">Remove local profile</button>' : ""}`;
-  const ma = $("#menuAuth"); if (ma) ma.onclick = () => { closeMenus(); const dlg = $("#authDlg"); if (dlg) dlg.showModal(); };
+    <button class="menu-item" id="menuAuth" type="button">${me?.authenticated ? "👤 Account &amp; sign out" : "🔐 Sign in / create account"}</button>
+    ${p && !me?.authenticated ? '<button class="menu-item" id="menuAuthOut" type="button">Remove local profile</button>' : ""}`;
+  const ma = $("#menuAuth"); if (ma) ma.onclick = () => { closeMenus(); const dlg = $("#authDlg"); if (dlg) { fillAuthDialog(); dlg.showModal(); } };
   const mo = $("#menuAuthOut"); if (mo) mo.onclick = async () => {
     closeMenus();
     if (await confirmDialog({ title: "Remove local profile?", body: "Your name/email will be removed from this device. History, templates and settings are kept.", confirmLabel: "Remove profile", danger: true })) {
@@ -584,11 +680,36 @@ function renderProfilePanel() {
 }
 export function renderAuthChip() {
   const p = profile();
+  const me = meCache;
   const name = $("#avatarName"), ini = $("#avatarInitials");
-  if (name) name.textContent = p?.name || "Sign in";
-  if (ini) ini.textContent = p?.name ? initials(p.name) : "?";
-  const out = $("#authOut"); if (out) out.hidden = !p;
-  if (p && $("#authName")) { $("#authName").value = p.name || ""; $("#authEmail").value = p.email || ""; }
+  const display = me?.authenticated ? me.user.name : p?.name;
+  if (name) name.textContent = display || "Sign in";
+  if (ini) ini.textContent = display ? initials(display) : "?";
+  const out = $("#authOut"); if (out) out.hidden = !(me?.authenticated || p);
+  if (me?.authenticated) { if ($("#authName")) $("#authName").value = me.user.name || ""; if ($("#authEmail")) $("#authEmail").value = me.user.email || ""; }
+  else if (p && $("#authName")) { $("#authName").value = p.name || ""; $("#authEmail").value = p.email || ""; }
+}
+/* Fill the header auth dialog for the current state (signed in vs not). */
+export function fillAuthDialog() {
+  const dlg = $("#authDlg"); if (!dlg) return;
+  const me = meCache;
+  const title = $("#authTitle"), body = $("#authBody"), modeRow = $("#authModeRow"),
+    save = $("#authSave"), out = $("#authOut"), pass = $("#authPass");
+  if (me?.authenticated) {
+    if (title) title.textContent = "Your account";
+    if (body) body.innerHTML = `Signed in as <b>${esc(me.user.name)}</b> (${esc(me.user.email)}). Your check history syncs to your account and follows you across devices.`;
+    if (modeRow) modeRow.hidden = true;
+    if (pass) pass.closest(".field").hidden = true;
+    if (save) save.hidden = true;
+    if (out) out.hidden = false;
+  } else {
+    if (title) title.textContent = "Sign in / create account";
+    if (body) body.innerHTML = `Accounts are real: your email + a password (hashed on the server, never stored in plain text). Signing in syncs your check history across devices. Checks still work fully without an account.`;
+    if (modeRow) modeRow.hidden = false;
+    if (pass) pass.closest(".field").hidden = false;
+    if (save) { save.hidden = false; save.textContent = "Create account"; }
+    if (out) out.hidden = !profile();
+  }
 }
 function initMenus() {
   const bell = $("#bellBtn"), auth = $("#authBtn");
@@ -640,9 +761,11 @@ export function initShell() {
       if (e.key === "Escape" && sidebar.classList.contains("open")) setDrawer(false, true);
     });
   }
-  // Auth stub: local profile only, no password, nothing sent anywhere.
-  // Header avatar opens the profile menu (initMenus); the dialog edits the profile.
+  // Real accounts (v1.2.0): email + password, server sessions. The dialog
+  // switches between sign-in and create-account; when signed in it shows
+  // the account and a sign-out button instead.
   applyTheme(); initMenus(); maybeOnboard();
+  authMe().then(() => { renderAuthChip(); const p = $("#profilePanel"); if (p && !p.hidden) renderProfilePanel(); }).catch(() => {});
   try {
     if (!localStorage.getItem("exportdoc.welcomed")) {
       localStorage.setItem("exportdoc.welcomed", "1");
@@ -651,16 +774,50 @@ export function initShell() {
     }
   } catch { /* storage blocked */ }
   if ($("#authDlg")) {
-    $("#authClose").onclick = () => $("#authDlg").close();
-    $("#authSave").onclick = () => {
-      const prev = profile() || {};
-      lsSet("exportdoc.profile", { ...prev, name: $("#authName").value.trim(), email: $("#authEmail").value.trim(), stub: true });
-      renderAuthChip(); $("#authDlg").close();
-      toast("✓ Local profile saved on this device.");
-      alertBox("✓ Local profile saved on this device. Real accounts (with secure sign-in) come later — no password was asked for or stored. Manage it any time on your <a href=\"/profile\">Profile page</a>.", "ok");
+    let authMode = "signup"; // or "signin"
+    const setMode = (m) => {
+      authMode = m;
+      const save = $("#authSave");
+      if (save) save.textContent = m === "signup" ? "Create account" : "Sign in";
+      const t = $("#authModeToggle");
+      if (t) t.textContent = m === "signup" ? "Already have an account? Sign in" : "No account yet? Create one";
+      const nameField = $("#authName")?.closest(".field");
+      if (nameField) nameField.hidden = m !== "signup";
     };
-    $("#authOut").onclick = () => { localStorage.removeItem("exportdoc.profile"); renderAuthChip(); $("#authDlg").close(); toast("✓ Local profile removed."); };
-    renderAuthChip();
+    $("#authClose").onclick = () => $("#authDlg").close();
+    const toggle = $("#authModeToggle");
+    if (toggle) toggle.onclick = () => setMode(authMode === "signup" ? "signin" : "signup");
+    $("#authSave").onclick = async () => {
+      const save = $("#authSave");
+      const name = $("#authName").value.trim(), email = $("#authEmail").value.trim(), password = $("#authPass").value;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("⚠️ That email does not look complete."); $("#authEmail").focus(); return; }
+      if (!password || password.length < 8) { toast("⚠️ Password must be at least 8 characters."); $("#authPass").focus(); return; }
+      save.disabled = true; save.textContent = "Please wait…";
+      try {
+        if (authMode === "signup") {
+          if (!name) { toast("⚠️ Please enter your name."); $("#authName").focus(); return; }
+          await signUp({ name, email, password });
+          toast("✓ Account created — signed in. Your history will sync across devices.");
+        } else {
+          await signIn({ email, password });
+          toast("✓ Signed in — your synced history is loaded.");
+        }
+        $("#authDlg").close();
+        alertBox(authMode === "signup"
+          ? "✓ Account created and signed in. Your check history now syncs to your account across devices."
+          : "✓ Signed in. Your synced history is loaded.", "ok");
+      } catch (e) {
+        alertBox(`<b>Could not ${authMode === "signup" ? "create the account" : "sign in"}.</b> ${esc(e.message)}`, "err");
+      } finally { save.disabled = false; setMode(authMode); }
+    };
+    $("#authOut").onclick = async () => {
+      if (meCache?.authenticated) {
+        await signOut(); $("#authDlg").close(); toast("✓ Signed out. Your checks stay on this device.");
+      } else {
+        localStorage.removeItem("exportdoc.profile"); renderAuthChip(); $("#authDlg").close(); toast("✓ Local profile removed.");
+      }
+    };
+    setMode("signup"); fillAuthDialog(); renderAuthChip();
   }
   const ic = $("#installClose"); if (ic) ic.onclick = () => $("#installDlg").close();
   initInstall();
@@ -679,5 +836,5 @@ export function initShell() {
     }).catch(() => {});
   });
   fetch("/api/health").then((r) => r.json()).then((h) => { const v = $("#ver"); if (v) v.textContent = "v" + h.version + " · " + h.mode + (h.pwa ? " · installable PWA" : ""); })
-    .catch(() => { const v = $("#ver"); if (v) v.textContent = "v" + VERSION + " · shadow-only · offline mode"; });
+    .catch(() => { const v = $("#ver"); if (v) v.textContent = "v" + VERSION + " · live · offline mode"; });
 }

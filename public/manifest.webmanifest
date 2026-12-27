@@ -5,7 +5,7 @@
     "productivity",
     "utilities"
   ],
-  "description": "Plain-English mismatch checker for commercial invoice, packing list and bill of lading, for exporters, importers and brokers worldwide. Shadow-only: checks only, files nothing, not a customs authority.",
+  "description": "Plain-English mismatch checker for commercial invoice, packing list and bill of lading, for exporters, importers and brokers worldwide. Reads real PDFs and photos; optional account syncs history. Pre-checker: files nothing with customs, not a customs authority.",
   "dir": "ltr",
   "display": "standalone",
   "display_override": [

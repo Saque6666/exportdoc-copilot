@@ -6,15 +6,15 @@
    API POST /api/check is never intercepted or cached; the result page
    falls back to the
    on-device checker (/checker.js, cached) when offline.
-   Shadow prototype: checks only, files nothing. */
-const VERSION = "exportdoc-v1.1.2";
+   Live v1.2.0: real PDF/photo reading, real accounts, synced history. Pre-checker: files nothing with customs. */
+const VERSION = "exportdoc-v1.2.0";
 const SHELL = [
   "/", "/dashboard", "/check", "/check/invoice",
   "/check/packing-list", "/check/bill-of-lading", "/check/result", "/history",
   "/templates", "/guide", "/help", "/about",
   "/contact", "/profile", "/notifications", "/settings",
   "/privacy", "/terms", "/offline", "/assets/app.css",
-  "/assets/app.js", "/assets/doc-page.js", "/assets/pages/home.js", "/assets/pages/dashboard.js",
+  "/assets/app.js", "/assets/doc-page.js", "/assets/doc-reader.js", "/assets/field-parse.js", "/assets/pages/home.js", "/assets/pages/dashboard.js",
   "/assets/pages/check.js", "/assets/pages/invoice.js", "/assets/pages/packing-list.js", "/assets/pages/bill-of-lading.js",
   "/assets/pages/result.js", "/assets/pages/history.js", "/assets/pages/templates.js", "/assets/pages/guide.js",
   "/assets/pages/settings.js", "/assets/pages/help.js", "/assets/pages/offline.js", "/assets/pages/privacy.js",

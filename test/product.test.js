@@ -11,10 +11,10 @@ test("product pages: privacy/terms/about/contact/profile/notifications serve hon
   await withServer(async (base) => {
     const expect = {
       "/privacy": ["Privacy policy", "on this device", "No tracking", "Delete all local data"],
-      "/terms": ["Terms of use", "Shadow-only", "not a customs authority", "no OCR", "SAQUE"],
-      "/about": ["About ExportDoc Copilot", "SAQUE", "Singapore", "Shadow-only"],
+      "/terms": ["Terms of use", "not a customs authority", "PDF", "SAQUE"],
+      "/about": ["About ExportDoc Copilot", "SAQUE", "Singapore", "Live"],
       "/contact": ["Contact", "github.com/Saque6666/exportdoc-copilot", "Copy message"],
-      "/profile": ["Profile", "Local profile only", "Take the tour", "profAvatar"],
+      "/profile": ["Profile", "Create account", "Take the tour", "profAvatar", "profSignUp"],
       "/notifications": ["Notifications", "Mark all read", "generated on this device"],
       "/settings": ["Appearance", "Notifications", "setNotifyChecks", "data-appearance"],
       "/help": ["Frequently asked questions", "Glossary", "Take the tour", "HS code"],
@@ -66,7 +66,7 @@ test("onboarding, toasts, confirms, notifications + theme live in shared app cod
     assert.ok(app.includes(m), "app.js missing " + m);
   assert.ok(!/(?<![\w.])(confirm|prompt)\(/.test(app),
     "no raw browser confirm/prompt in shared app code");
-  assert.equal(VERSION, "1.1.2");
+  assert.equal(VERSION, "1.2.0");
 });
 
 test("live check scoring: matching sample = 100, mismatch sample fails with fixes", async () => {
@@ -80,7 +80,7 @@ test("live check scoring: matching sample = 100, mismatch sample fails with fixe
     assert.equal(bad.ok, false); assert.ok(bad.score < 100);
     assert.ok(bad.issues.every((i) => i.suggestion), "every issue carries a how-to-fix");
     const health = await (await fetch(base + "/api/health")).json();
-    assert.equal(health.version, "1.1.2"); assert.equal(health.mode, "shadow-only");
+    assert.equal(health.version, "1.2.0"); assert.equal(health.mode, "live");
     for (const r of ["/privacy", "/terms", "/contact", "/profile", "/notifications", "/about"])
       assert.ok(health.routes.includes(r), "health routes missing " + r);
   });

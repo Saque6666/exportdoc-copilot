@@ -37,9 +37,9 @@ $("#resetSettings").onclick = async () => {
 };
 $("#saveProfile").onclick = () => {
   const prev = profile() || {};
-  localStorage.setItem("exportdoc.profile", JSON.stringify({ ...prev, name: $("#profName").value.trim(), email: $("#profEmail").value.trim(), stub: true }));
+  localStorage.setItem("exportdoc.profile", JSON.stringify({ ...prev, name: $("#profName").value.trim(), email: $("#profEmail").value.trim() }));
   renderAuthChip(); toast("✓ Local profile saved.");
-  alertBox("✓ Local profile saved. Real accounts come later — no password was asked for or stored, and nothing was sent anywhere.", "ok");
+  alertBox("✓ Local profile saved on this device. To sync history across devices, create an account from your <a href=\"/profile\">Profile page</a>.", "ok");
 };
 $("#exportAll").onclick = () => { download("exportdoc-my-data.json", JSON.stringify({
   exportedAt: new Date().toISOString(), settings: settings(), profile: profile(), history: hist(), templates: templates(), notifications: notifs(),

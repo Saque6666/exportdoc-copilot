@@ -48,7 +48,32 @@ export function initDocPage(doc) {
     catch (e) { alertBox(esc(e.message), "err"); }
   };
   $("#fileInput").onchange = async (e) => {
-    try { $("#pasteBox").value = await readFile(e.target.files[0]); $("#pasteBtn").click(); }
+    const file = e.target.files[0]; if (!file) return;
+    const isDocFile = /\.pdf$/i.test(file.name) || /^image\//i.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name);
+    if (isDocFile) {
+      alertBox(`<span class="spinner" aria-hidden="true"></span> Reading <b>${esc(file.name)}</b>… ${/image\//i.test(file.type) ? "Photo OCR runs in this browser and can take 10–30 seconds." : "Extracting the text from the PDF."}`);
+      try {
+        const { readDocumentFile } = await import("/assets/doc-reader.js");
+        const r = await readDocumentFile(file, doc, (pct) => {
+          const a = $("#alert"); if (a) a.innerHTML = `<div class="warn" role="alert">Reading <b>${esc(file.name)}</b>… ${pct}% — photo OCR runs in this browser.</div>`;
+        });
+        if (!r.ok) { alertBox(`<b>Could not read that file.</b> ${esc(r.message || "Unknown reason.")}`, "err"); return; }
+        if (r.kind === "text") { $("#pasteBox").value = r.text; $("#pasteBtn").click(); return; }
+        collect();
+        let filled = 0;
+        for (const [k, v] of Object.entries(r.fields || {})) {
+          if (F[doc].some((f) => f[0] === k) && (state.data[doc][k] === "" || state.data[doc][k] === undefined)) { state.data[doc][k] = v; filled++; }
+        }
+        saveState(state); renderForm();
+        if (r.text) $("#pasteBox").value = r.text.slice(0, 20000);
+        const missing = F[doc].filter((f) => f[4] && !state.data[doc][f[0]]).map((f) => f[1]);
+        alertBox(filled
+          ? `✓ Read <b>${esc(file.name)}</b> — filled ${filled} field(s) from the document${r.source === "browser-ocr" ? ` (OCR, confidence ${r.confidence || "?"}%)` : ""}. <b>Please check every filled value against the document</b> — reading is not perfect.${missing.length ? ` Still missing: <b>${esc(missing.join(", "))}</b> — type those in.` : ""}`
+          : `The file was read, but no fields could be recognised in it.${missing.length ? ` Still missing: <b>${esc(missing.join(", "))}</b> — type them in, or paste the text below.` : ""}`, filled ? "ok" : undefined);
+      } catch (err) { alertBox(esc(err.message), "err"); }
+      return;
+    }
+    try { $("#pasteBox").value = await readFile(file); $("#pasteBtn").click(); }
     catch (err) { alertBox(esc(err.message), "err"); }
   };
   $("#clearDoc").onclick = () => { state.data[doc] = {}; state.data.items[doc] = []; state.result = null; saveState(state); renderForm(); alertBox("This document was cleared. The other two documents were not touched."); };

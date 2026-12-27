@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ExportDoc shadow CLI: node cli.js <invoice.json> <packing-list.json> <bill-of-lading.json> [--json]
+// ExportDoc CLI: node cli.js <invoice.json> <packing-list.json> <bill-of-lading.json> [--json]
 // Exit 0 = no errors, 1 = errors found, 2 = usage / unreadable input.
 import { readFileSync } from "node:fs";
 import { checkDocuments, formatReport } from "./src/checker.js";
