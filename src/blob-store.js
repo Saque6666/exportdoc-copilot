@@ -56,7 +56,12 @@ export function createBlobStore({ token, fetchImpl = globalThis.fetch } = {}) {
     const found = await listBlobs(path);
     const exact = found.find((b) => b.path === path);
     if (!exact) return null;
-    const res = await check(await fetchImpl(exact.url, { headers: headers() }), "download");
+    // Private-blob downloads pass through Vercel's CDN, which caches by URL
+    // (uploads default to a 1-month cache). `?cache=0` is the SDK's own
+    // bypass for private reads (see @vercel/blob get({ useCache: false }));
+    // without it, a re-read after an overwrite can return the stale copy.
+    const sep = exact.url.includes("?") ? "&" : "?";
+    const res = await check(await fetchImpl(`${exact.url}${sep}cache=0`, { headers: headers() }), "download");
     return await res.json();
   }
 
@@ -69,6 +74,7 @@ export function createBlobStore({ token, fetchImpl = globalThis.fetch } = {}) {
         "x-content-type": "application/json",
         "x-add-random-suffix": "0",
         "x-allow-overwrite": "1",
+        "x-cache-control-max-age": "60",
         "x-vercel-blob-access": "private",
       },
       body: JSON.stringify(value),

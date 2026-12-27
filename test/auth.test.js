@@ -81,7 +81,7 @@ test("blob store: REST client speaks the real Blob API (mocked fetch)", async ()
       const prefix = new URL(url).searchParams.get("prefix");
       return { ok: true, json: async () => ({ blobs: prefix === "users/u1/history.json" ? [{ pathname: "users/u1/history.json", url: storeUrl }] : [] }) };
     }
-    if (url === storeUrl) return { ok: true, json: async () => ({ entries: [{ at: 1 }] }) };
+    if (url === storeUrl || url === storeUrl + "?cache=0") return { ok: true, json: async () => ({ entries: [{ at: 1 }] }) };
     if (url.startsWith("https://blob.vercel-storage.com/?pathname=")) {
       return { ok: true, json: async () => ({ url: storeUrl, pathname: "users/u1/history.json" }) };
     }
@@ -91,6 +91,8 @@ test("blob store: REST client speaks the real Blob API (mocked fetch)", async ()
   const store = createBlobStore({ token: "vercel_blob_rw_TEST", fetchImpl });
   assert.equal(store.configured, true);
   assert.deepEqual(await store.getJson("users/u1/history.json"), { entries: [{ at: 1 }] });
+  const getCall = calls.find((c) => c.url === storeUrl + "?cache=0");
+  assert.ok(getCall, "private download bypasses the CDN cache (?cache=0) so overwrites are visible immediately");
   await store.putJson("users/u1/history.json", { entries: [] });
   const put = calls.find((c) => c.method === "PUT");
   assert.ok(put, "put called");
