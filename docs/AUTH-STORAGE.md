@@ -30,7 +30,7 @@ History entries: `{ at, ok, score, errors, warnings, invoiceNumber, consignee, d
 ## Blob REST API (what the code actually calls)
 
 Base `https://blob.vercel-storage.com`, every request:
-`Authorization: Bearer <BLOB_READ_WRITE_TOKEN>` + `x-api-version: 10`.
+`Authorization: Bearer <BLOB_READ_WRITE_TOKEN>` + `x-api-version: 13` (current SDK version; the upload access level travels as the `x-vercel-blob-access` header, not `access`).
 
 | Op | Request |
 |---|---|
